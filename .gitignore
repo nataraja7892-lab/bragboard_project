@@ -11,3 +11,6 @@ media/
 .vscode/
 .idea/
 .DS_Store
+.env
+db.sqlite3
+media/
