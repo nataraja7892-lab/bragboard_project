@@ -1,0 +1,465 @@
+<!-- templates/admin_notifications.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Notifications - BragBoard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_notifications' %}" class="font-bold hover:text-blue-200">
+                    <i class="fas fa-bell"></i> Notifications
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-bell mr-2"></i>Admin Notifications
+                    </h2>
+                    <p class="text-gray-600">Manage and respond to system notifications</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="markAllAsRead()" 
+                            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                        <i class="fas fa-check-double mr-2"></i>Mark All as Read
+                    </button>
+                    <button onclick="clearAllNotifications()" 
+                            class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                        <i class="fas fa-trash mr-2"></i>Clear All
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Notifications</p>
+                        <h3 class="text-3xl font-bold text-blue-600">{{ total_notifications }}</h3>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-bell text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Unread</p>
+                        <h3 class="text-3xl font-bold text-red-600">{{ unread_count }}</h3>
+                    </div>
+                    <div class="bg-red-100 p-3 rounded-full">
+                        <i class="fas fa-envelope text-red-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="?filter=unread" class="text-red-600 text-sm hover:text-red-700">
+                        <i class="fas fa-filter mr-1"></i>View Unread
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Reports</p>
+                        <h3 class="text-3xl font-bold text-orange-600">{{ report_notifications }}</h3>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-flag text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="?type=report" class="text-orange-600 text-sm hover:text-orange-700">
+                        <i class="fas fa-flag mr-1"></i>View Reports
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Today</p>
+                        <h3 class="text-3xl font-bold text-green-600">{{ today_count }}</h3>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-calendar-day text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="?filter=today" class="text-green-600 text-sm hover:text-green-700">
+                        <i class="fas fa-calendar mr-1"></i>View Today
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex space-x-4 mb-6">
+                <a href="{% url 'admin_notifications' %}" 
+                   class="px-4 py-2 rounded-lg {% if not filter_type %}bg-blue-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    All ({{ total_notifications }})
+                </a>
+                <a href="?type=report" 
+                   class="px-4 py-2 rounded-lg {% if filter_type == 'report' %}bg-orange-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    <i class="fas fa-flag mr-1"></i> Reports ({{ report_notifications }})
+                </a>
+                <a href="?filter=unread" 
+                   class="px-4 py-2 rounded-lg {% if filter_type == 'unread' %}bg-red-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    <i class="fas fa-envelope mr-1"></i> Unread ({{ unread_count }})
+                </a>
+                <a href="?filter=today" 
+                   class="px-4 py-2 rounded-lg {% if filter_type == 'today' %}bg-green-600 text-white{% else %}bg-gray-100 text-gray-700 hover:bg-gray-200{% endif %}">
+                    <i class="fas fa-calendar-day mr-1"></i> Today ({{ today_count }})
+                </a>
+            </div>
+
+            <!-- Search -->
+            <div class="mb-6">
+                <input type="text" 
+                       placeholder="Search notifications..." 
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                       onkeyup="searchNotifications(this.value)">
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    Notifications ({{ notifications|length }})
+                </h3>
+            </div>
+            
+            <div class="divide-y divide-gray-200">
+                {% for notification in notifications %}
+                <div class="p-6 hover:bg-gray-50 {% if not notification.is_read %}bg-blue-50{% endif %}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center">
+                            {% if not notification.is_read %}
+                            <span class="mr-3 h-3 w-3 bg-blue-600 rounded-full animate-pulse"></span>
+                            {% endif %}
+                            
+                            <div class="mr-4">
+                                {% if notification.notification_type == 'report' %}
+                                <div class="bg-red-100 p-2 rounded-full">
+                                    <i class="fas fa-flag text-red-600"></i>
+                                </div>
+                                {% elif notification.notification_type == 'shoutout' %}
+                                <div class="bg-green-100 p-2 rounded-full">
+                                    <i class="fas fa-bullhorn text-green-600"></i>
+                                </div>
+                                {% elif notification.notification_type == 'reaction' %}
+                                <div class="bg-blue-100 p-2 rounded-full">
+                                    <i class="fas fa-heart text-blue-600"></i>
+                                </div>
+                                {% elif notification.notification_type == 'comment' %}
+                                <div class="bg-purple-100 p-2 rounded-full">
+                                    <i class="fas fa-comment text-purple-600"></i>
+                                </div>
+                                {% else %}
+                                <div class="bg-gray-100 p-2 rounded-full">
+                                    <i class="fas fa-bell text-gray-600"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <p class="font-semibold text-gray-800">
+                                    {{ notification.message }}
+                                </p>
+                                <p class="text-sm text-gray-600 mt-1">
+                                    <i class="fas fa-user mr-1"></i>
+                                    From: {{ notification.sender.get_full_name|default:notification.sender.email }}
+                                    <span class="mx-2">•</span>
+                                    <i class="far fa-clock mr-1"></i>
+                                    {{ notification.time_ago }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex space-x-2">
+                            {% if not notification.is_read %}
+                            <button onclick="markAsRead('{{ notification.id }}')" 
+                                    class="text-blue-600 hover:text-blue-800"
+                                    title="Mark as read">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            {% endif %}
+                            
+                            {% if notification.shoutout %}
+                            <a href="{% url 'admin_report_detail' notification.shoutout.reports.first.id %}" 
+                               class="text-green-600 hover:text-green-800"
+                               title="View report">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                            {% endif %}
+                            
+                            <button onclick="deleteNotification('{{ notification.id }}')" 
+                                    class="text-red-600 hover:text-red-800"
+                                    title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    {% if notification.shoutout %}
+                    <div class="ml-16 bg-gray-50 rounded-lg p-4">
+                        <p class="text-sm text-gray-700">
+                            <strong>Related Shoutout:</strong> 
+                            "{{ notification.shoutout.message|truncatechars:150 }}"
+                        </p>
+                        <div class="mt-2">
+                            <a href="{% url 'admin_shoutouts' %}?sender={{ notification.shoutout.sender.email }}" 
+                               class="text-blue-600 text-sm hover:text-blue-800">
+                                <i class="fas fa-user mr-1"></i>View sender's posts
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <div class="p-8 text-center text-gray-500">
+                    <i class="fas fa-bell-slash text-4xl mb-4"></i>
+                    <p class="text-xl">No notifications</p>
+                    <p class="mt-2">When users report content, notifications will appear here.</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if notifications.has_other_pages %}
+            <div class="px-6 py-4 border-t border-gray-200">
+                <div class="flex justify-between">
+                    <div class="text-sm text-gray-500">
+                        Page {{ notifications.number }} of {{ notifications.paginator.num_pages }}
+                    </div>
+                    <div class="flex space-x-2">
+                        {% if notifications.has_previous %}
+                        <a href="?page={{ notifications.previous_page_number }}{% if filter_type %}&filter={{ filter_type }}{% endif %}" 
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            Previous
+                        </a>
+                        {% endif %}
+                        
+                        {% for num in notifications.paginator.page_range %}
+                            {% if notifications.number == num %}
+                            <span class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                                {{ num }}
+                            </span>
+                            {% elif num > notifications.number|add:'-3' and num < notifications.number|add:'3' %}
+                            <a href="?page={{ num }}{% if filter_type %}&filter={{ filter_type }}{% endif %}" 
+                               class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                {{ num }}
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if notifications.has_next %}
+                        <a href="?page={{ notifications.next_page_number }}{% if filter_type %}&filter={{ filter_type }}{% endif %}" 
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            Next
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+                <span class="mx-2">•</span>
+                Real-time notifications enabled
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Mark notification as read
+        function markAsRead(notificationId) {
+            fetch(`/notifications/${notificationId}/mark-read/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove unread styling
+                    const notificationElement = document.querySelector(`[onclick*="${notificationId}"]`).closest('.hover\\:bg-gray-50');
+                    notificationElement.classList.remove('bg-blue-50');
+                    
+                    // Update unread count
+                    const unreadCount = document.querySelector('h3.text-red-600');
+                    if (unreadCount) {
+                        const current = parseInt(unreadCount.textContent);
+                        if (current > 0) {
+                            unreadCount.textContent = current - 1;
+                        }
+                    }
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+        
+        // Mark all as read
+        function markAllAsRead() {
+            if (confirm('Mark all notifications as read?')) {
+                fetch('/notifications/mark-all-read/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+        
+        // Delete notification
+        function deleteNotification(notificationId) {
+            if (confirm('Delete this notification?')) {
+                fetch(`/notifications/${notificationId}/delete/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Remove the notification element
+                        const notificationElement = document.querySelector(`[onclick*="${notificationId}"]`).closest('.hover\\:bg-gray-50');
+                        notificationElement.remove();
+                    }
+                });
+            }
+        }
+        
+        // Clear all notifications
+        function clearAllNotifications() {
+            if (confirm('Clear all notifications? This cannot be undone.')) {
+                fetch('/notifications/clear-all/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+        
+        // Search notifications
+        function searchNotifications(query) {
+            if (query.length > 2) {
+                // Filter client-side or make AJAX request
+                const notifications = document.querySelectorAll('.hover\\:bg-gray-50');
+                notifications.forEach(notification => {
+                    const text = notification.textContent.toLowerCase();
+                    if (text.includes(query.toLowerCase())) {
+                        notification.style.display = '';
+                    } else {
+                        notification.style.display = 'none';
+                    }
+                });
+            } else {
+                // Show all if query is too short
+                const notifications = document.querySelectorAll('.hover\\:bg-gray-50');
+                notifications.forEach(notification => {
+                    notification.style.display = '';
+                });
+            }
+        }
+        
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Auto-refresh notifications every 30 seconds
+        setInterval(() => {
+            // Check for new notifications
+            fetch('/notifications/check-new/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.has_new) {
+                    // Show a notification badge
+                    const badge = document.createElement('div');
+                    badge.className = 'fixed top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-bounce';
+                    badge.innerHTML = `
+                        <i class="fas fa-bell mr-2"></i>
+                        ${data.count} new notification${data.count > 1 ? 's' : ''}
+                        <button onclick="this.parentElement.remove()" class="ml-4">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    document.body.appendChild(badge);
+                    
+                    // Update unread count
+                    const unreadCount = document.querySelector('h3.text-red-600');
+                    if (unreadCount) {
+                        const current = parseInt(unreadCount.textContent) || 0;
+                        unreadCount.textContent = current + data.count;
+                    }
+                }
+            });
+        }, 30000);
+    </script>
+</body>
+</html>

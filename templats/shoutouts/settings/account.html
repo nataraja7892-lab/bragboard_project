@@ -1,0 +1,116 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>⚙️ Account Settings</h2>
+    <p>Manage your account preferences and data</p>
+</div>
+
+<div class="settings-form">
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📧</span>
+            Email Preferences
+        </div>
+        
+        <p style="margin-bottom: 20px; color: #666;">
+            Primary email: <strong>{{ user.email }}</strong>
+        </p>
+        
+        <button type="button" class="btn btn-secondary">
+            <span>✏️</span>
+            Change Primary Email
+        </button>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📥</span>
+            Data Export
+        </div>
+        
+        <p style="margin-bottom: 20px; color: #666;">
+            Download a copy of your personal data.
+        </p>
+        
+        <button type="button" class="btn btn-secondary">
+            <span>📥</span>
+            Export My Data
+        </button>
+    </div>
+    
+    <div class="danger-zone">
+        <div class="danger-zone-title">
+            <span>⚠️</span>
+            Danger Zone
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: #333; margin-bottom: 8px;">Deactivate Account</div>
+            <div style="color: #666; margin-bottom: 15px;">
+                Temporarily deactivate your account. Your data will be hidden but can be restored.
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="deactivateAccount()">
+                <span>⏸️</span>
+                Deactivate Account
+            </button>
+        </div>
+        
+        <div>
+            <div style="font-weight: 600; color: #333; margin-bottom: 8px;">Delete Account</div>
+            <div style="color: #666; margin-bottom: 15px;">
+                Permanently delete your account and all associated data. This action cannot be undone.
+            </div>
+            
+            <form method="POST" onsubmit="return confirmDelete()">
+                {% csrf_token %}
+                <input type="hidden" name="delete_account" value="true">
+                <input type="hidden" name="confirm_delete" id="confirm_delete">
+                <button type="submit" class="btn btn-danger">
+                    <span>🗑️</span>
+                    Delete My Account
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function deactivateAccount() {
+    if (confirm('Are you sure you want to deactivate your account? Your data will be hidden but can be restored later.')) {
+        // AJAX call to deactivate account
+        fetch('/api/account/deactivate/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Account deactivated successfully. You will be logged out.');
+                window.location.href = '/logout/';
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred. Please try again.');
+        });
+    }
+}
+
+function confirmDelete() {
+    const confirmText = prompt('⚠️ DANGER: This will permanently delete your account and all data.\n\nType "DELETE" to confirm:');
+    if (confirmText === 'DELETE') {
+        document.getElementById('confirm_delete').value = 'DELETE';
+        return true;
+    } else {
+        alert('Account deletion cancelled.');
+        return false;
+    }
+}
+</script>
+{% endblock %}

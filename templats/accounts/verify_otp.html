@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify OTP</title>
+
+    <style>
+        body {
+            background: #f7f9fc;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            width: 380px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0px 5px 20px rgba(0,0,0,0.12);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h2 { margin-bottom: 15px; }
+
+        .email-box {
+            background: #eef2ff;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            color: #3b5bdb;
+            font-weight: bold;
+        }
+
+        .otp-container {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+
+        .otp-input {
+            width: 48px;
+            height: 55px;
+            font-size: 22px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .otp-input:focus {
+            border-color: #4c6ef5;
+            box-shadow: 0px 0px 5px rgba(76,110,245,0.4);
+            outline: none;
+        }
+
+        /* ❌ ERROR SHAKE ANIMATION */
+        .shake {
+            animation: shakeAnim 0.4s ease;
+        }
+
+        @keyframes shakeAnim {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* ⏳ LOADING ANIMATION OVERLAY */
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(3px);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .spinner {
+            border: 4px solid #ddd;
+            border-top: 4px solid #4c6ef5;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-animation {
+            display: none;
+            font-size: 60px;
+            color: #2f9e44;
+            animation: pop 0.6s ease forwards;
+        }
+
+        @keyframes pop {
+            from { transform: scale(0.2); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .resend-btn {
+            margin-top: 10px;
+            padding: 12px;
+            width: 100%;
+            border-radius: 6px;
+            border: none;
+            background: #999;
+            color: #fff;
+        }
+
+        .resend-enabled {
+            background: #2f9e44;
+            cursor: pointer;
+        }
+
+        #timer { margin-top: 10px; color: #555; }
+
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <h2>Email Verification</h2>
+
+    {% if message %}
+        <p class="message" style="color:red;">{{ message }}</p>
+    {% endif %}
+
+    <div class="email-box">
+        Verifying: {{ email }}
+    </div>
+
+    <form id="otpForm" method="POST">
+        {% csrf_token %}
+        
+        <div class="otp-container" id="otpBox">
+            {% for i in "123456" %}
+                <input type="text" maxlength="1" class="otp-input" name="otp{{ forloop.counter }}">
+            {% endfor %}
+        </div>
+
+        <input type="hidden" name="otp" id="otpFinal">
+
+        <button type="submit" id="verifyBtn">Verify OTP</button>
+    </form>
+
+    <div id="successAnimation" class="success-animation">✔</div>
+
+    <p id="timer">OTP expires in <span id="otpTimer">300</span>s</p>
+
+    <form method="POST" action="{% url 'resend_otp' %}">
+        {% csrf_token %}
+        <button id="resendBtn" class="resend-btn" disabled>Resend OTP</button>
+    </form>
+
+    <!-- Loading Animation -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p style="margin-top:10px;font-size:16px;color:#333;">Verifying...</p>
+    </div>
+
+</div>
+
+<script>
+    /* FIELD AUTO-JUMP + AUTO-BACK */
+    let inputs = document.querySelectorAll(".otp-input");
+    let otpBox = document.getElementById("otpBox");
+
+    inputs.forEach((input, index) => {
+        input.addEventListener("input", function () {
+            if (this.value.length === 1 && index < inputs.length - 1) {
+                inputs[index + 1].focus();
+            }
+        });
+
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Backspace" && !this.value && index > 0) {
+                inputs[index - 1].focus();
+            }
+        });
+    });
+
+    /* PASTE FULL 6-DIGIT OTP */
+    document.addEventListener("paste", function(e) {
+        const pasteData = e.clipboardData.getData("text").trim();
+        if (/^\d{6}$/.test(pasteData)) {
+            inputs.forEach((input, i) => input.value = pasteData[i] || "");
+        }
+    });
+
+    /* COMBINE INTO FINAL OTP FIELD + SHOW LOADING */
+    document.getElementById("otpForm").addEventListener("submit", function() {
+        let finalOtp = "";
+        inputs.forEach(input => finalOtp += input.value);
+        document.getElementById("otpFinal").value = finalOtp;
+
+        // Show loading animation
+        document.getElementById("loadingOverlay").style.display = "flex";
+
+        // On backend success, show success animation
+        setTimeout(() => {
+            document.getElementById("successAnimation").style.display = "block";
+        }, 700);
+
+        // Auto redirect to login after success (2 sec)
+        setTimeout(() => {
+            window.location.href = "/login/";
+        }, 2000);
+    });
+
+    /* OTP EXPIRY TIMER (5 minutes) */
+    let otpTime = 300;
+    let otpTimer = document.getElementById("otpTimer");
+
+    let expiryInterval = setInterval(() => {
+        otpTime--;
+        otpTimer.textContent = otpTime;
+
+        if (otpTime <= 0) {
+            clearInterval(expiryInterval);
+            otpTimer.textContent = "Expired";
+
+            // Disable inputs
+            inputs.forEach(i => i.disabled = true);
+
+            alert("OTP expired! Please resend.");
+        }
+    }, 1000);
+
+    /* RESEND TIMER + LIMIT */
+    let resendBtn = document.getElementById("resendBtn");
+    let resendTime = 30;
+    let resendAttempts = 0;
+    const MAX_RESENDS = 3;
+
+    let resendInterval = setInterval(() => {
+        resendTime--;
+        if (resendTime <= 0) {
+            clearInterval(resendInterval);
+            if (resendAttempts < MAX_RESENDS) {
+                resendBtn.disabled = false;
+                resendBtn.classList.add("resend-enabled");
+            }
+        }
+    }, 1000);
+
+    resendBtn.addEventListener("click", function () {
+        resendAttempts++;
+        resendBtn.disabled = true;
+        resendBtn.classList.remove("resend-enabled");
+
+        if (resendAttempts >= MAX_RESENDS) {
+            alert("Maximum resend attempts reached!");
+        }
+    });
+
+    /* SHAKE ERROR WHEN OTP WRONG */
+    {% if message %}
+        otpBox.classList.add("shake");
+        setTimeout(() => otpBox.classList.remove("shake"), 500);
+    {% endif %}
+
+</script>
+
+</body>
+</html>

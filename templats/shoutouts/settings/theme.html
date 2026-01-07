@@ -1,0 +1,291 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>🎨 Theme & Appearance</h2>
+    <p>Customize the look and feel of your ShoutOut experience</p>
+</div>
+
+<form method="POST" class="settings-form">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🌓</span>
+            Theme Mode
+        </div>
+        
+        <div class="theme-preview">
+            {% for value, label in form.theme.field.choices %}
+            <div class="theme-option {% if form.theme.value == value %}active{% endif %}" 
+                 onclick="document.getElementById('id_theme_{{ forloop.counter0 }}').checked = true; 
+                          updateThemePreview('{{ value }}'); 
+                          this.parentNode.querySelectorAll('.theme-option').forEach(el => el.classList.remove('active')); 
+                          this.classList.add('active');">
+                <div class="theme-icon">
+                    {% if value == 'light' %}🌞
+                    {% elif value == 'dark' %}🌙
+                    {% else %}⚙️{% endif %}
+                </div>
+                <div style="font-weight: 600; margin-bottom: 5px;">{{ label|slice:"3:" }}</div>
+                <div style="font-size: 12px; color: #666;">
+                    {% if value == 'light' %}Bright and clean
+                    {% elif value == 'dark' %}Easy on the eyes
+                    {% else %}Follows system{% endif %}
+                </div>
+                <input type="radio" name="theme" value="{{ value }}" 
+                       id="id_theme_{{ forloop.counter0 }}" 
+                       {% if form.theme.value == value %}checked{% endif %}
+                       style="display: none;">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🎨</span>
+            Color Scheme
+        </div>
+        
+        <div class="color-scheme-preview">
+            {% for value, label in form.color_scheme.field.choices %}
+            <div class="color-option {% if form.color_scheme.value == value %}active{% endif %}" 
+                 onclick="document.getElementById('id_color_scheme').value = '{{ value }}'; 
+                          updateColorPreview('{{ value }}'); 
+                          this.parentNode.querySelectorAll('.color-option').forEach(el => el.classList.remove('active')); 
+                          this.classList.add('active');">
+                <div class="color-preview" style="background: 
+                    {% if value == 'default' %}#4c6ef5
+                    {% elif value == 'green' %}#40c057
+                    {% elif value == 'purple' %}#9c36b5
+                    {% elif value == 'orange' %}#fd7e14
+                    {% elif value == 'red' %}#e53e3e
+                    {% else %}#4c6ef5{% endif %};">
+                </div>
+                <div style="font-weight: 600; margin-top: 8px; font-size: 13px;">{{ label|slice:"3:" }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <select name="color_scheme" id="id_color_scheme" style="display: none;">
+            {% for value, label in form.color_scheme.field.choices %}
+            <option value="{{ value }}" {% if form.color_scheme.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📱</span>
+            Layout Preferences
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.compact_mode }}
+                <div>
+                    <div style="font-weight: 600;">Compact Mode</div>
+                    <div style="font-size: 13px; color: #666;">Show more content with less spacing</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>👁️</span>
+            Live Preview
+        </div>
+        
+        <div id="theme-preview" class="theme-preview-container" 
+             style="background: {% if current_theme == 'dark' %}#2d2d2d{% else %}#f8f9fa{% endif %}; 
+                    color: {% if current_theme == 'dark' %}#ffffff{% else %}#333333{% endif %};
+                    border: 2px solid {% if current_theme == 'dark' %}#404040{% else %}#e0e6ed{% endif %};
+                    border-radius: 15px; padding: 20px;">
+            <div style="display: flex; gap: 15px; align-items: center; margin-bottom: 20px;">
+                <div style="width: 40px; height: 40px; border-radius: 50%; background: 
+                    {% if current_color_scheme == 'default' %}#4c6ef5
+                    {% elif current_color_scheme == 'green' %}#40c057
+                    {% elif current_color_scheme == 'purple' %}#9c36b5
+                    {% elif current_color_scheme == 'orange' %}#fd7e14
+                    {% elif current_color_scheme == 'red' %}#e53e3e
+                    {% else %}#4c6ef5{% endif %};"></div>
+                <div>
+                    <div style="font-weight: 600; font-size: 16px;">Preview Card</div>
+                    <div style="font-size: 13px; opacity: 0.7;">This is how your dashboard will look</div>
+                </div>
+            </div>
+            <div style="background: {% if current_theme == 'dark' %}#1a1a1a{% else %}#ffffff{% endif %}; 
+                        border-radius: 10px; padding: 15px; border: 1px solid {% if current_theme == 'dark' %}#404040{% else %}#e0e6ed{% endif %};">
+                <div style="font-size: 14px; margin-bottom: 10px;">Sample content with current theme</div>
+                <button style="background: 
+                    {% if current_color_scheme == 'default' %}#4c6ef5
+                    {% elif current_color_scheme == 'green' %}#40c057
+                    {% elif current_color_scheme == 'purple' %}#9c36b5
+                    {% elif current_color_scheme == 'orange' %}#fd7e14
+                    {% elif current_color_scheme == 'red' %}#e53e3e
+                    {% else %}#4c6ef5{% endif %}; 
+                    color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 600;">
+                    Primary Button
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" name="apply_to_dashboard">
+            <span>💾</span>
+            Save & Apply to Dashboard
+        </button>
+        <button type="submit" class="btn btn-secondary" name="save_only">
+            <span>💾</span>
+            Save Only
+        </button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            <span>←</span>
+            Back to Dashboard
+        </a>
+        <button type="button" onclick="resetTheme()" class="btn btn-secondary">
+            <span>↺</span>
+            Reset to Default
+        </button>
+    </div>
+</form>
+
+<style>
+.color-scheme-preview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.color-option {
+    text-align: center;
+    cursor: pointer;
+    padding: 15px;
+    border-radius: 12px;
+    border: 2px solid #e0e6ed;
+    transition: all 0.3s ease;
+}
+
+.color-option:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.color-option.active {
+    border-color: #4c6ef5;
+    background: #f0f4ff;
+}
+
+.color-preview {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+}
+
+.theme-preview-container {
+    transition: all 0.3s ease;
+}
+</style>
+
+<script>
+function updateThemePreview(theme) {
+    const preview = document.getElementById('theme-preview');
+    if (theme === 'dark') {
+        preview.style.background = '#2d2d2d';
+        preview.style.color = '#ffffff';
+        preview.style.borderColor = '#404040';
+        preview.querySelector('.preview-card').style.background = '#1a1a1a';
+        preview.querySelector('.preview-card').style.borderColor = '#404040';
+    } else {
+        preview.style.background = '#f8f9fa';
+        preview.style.color = '#333333';
+        preview.style.borderColor = '#e0e6ed';
+        preview.querySelector('.preview-card').style.background = '#ffffff';
+        preview.querySelector('.preview-card').style.borderColor = '#e0e6ed';
+    }
+}
+
+function updateColorPreview(color) {
+    const preview = document.getElementById('theme-preview');
+    let primaryColor = '#4c6ef5';
+    
+    switch(color) {
+        case 'green': primaryColor = '#40c057'; break;
+        case 'purple': primaryColor = '#9c36b5'; break;
+        case 'orange': primaryColor = '#fd7e14'; break;
+        case 'red': primaryColor = '#e53e3e'; break;
+    }
+    
+    // Update avatar color
+    preview.querySelector('.color-preview').style.background = primaryColor;
+    
+    // Update button color
+    const button = preview.querySelector('button');
+    button.style.background = primaryColor;
+    button.style.boxShadow = `0 4px 15px ${primaryColor}40`;
+}
+
+function resetTheme() {
+    // Reset radio buttons
+    document.querySelectorAll('input[type="radio"][name="theme"]').forEach(radio => {
+        radio.checked = (radio.value === 'light');
+    });
+    
+    // Reset color scheme
+    document.getElementById('id_color_scheme').value = 'default';
+    
+    // Reset compact mode
+    document.getElementById('id_compact_mode').checked = false;
+    
+    // Update visual selection
+    document.querySelectorAll('.theme-option').forEach(option => {
+        option.classList.remove('active');
+        const radio = option.querySelector('input[type="radio"]');
+        if (radio && radio.value === 'light') {
+            option.classList.add('active');
+        }
+    });
+    
+    document.querySelectorAll('.color-option').forEach(option => {
+        option.classList.remove('active');
+        if (option.querySelector('.color-preview').style.background === 'rgb(76, 110, 245)') {
+            option.classList.add('active');
+        }
+    });
+    
+    // Update preview
+    updateThemePreview('light');
+    updateColorPreview('default');
+    
+    alert('Theme reset to default!');
+}
+
+// Initialize preview
+document.addEventListener('DOMContentLoaded', function() {
+    updateThemePreview('{{ current_theme }}');
+    updateColorPreview('{{ current_color_scheme }}');
+});
+
+// Handle form submission for different buttons
+document.querySelectorAll('button[type="submit"]').forEach(button => {
+    button.addEventListener('click', function() {
+        if (this.name === 'apply_to_dashboard') {
+            // Add redirect parameter
+            const form = this.closest('form');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'redirect';
+            input.value = 'dashboard';
+            form.appendChild(input);
+        }
+    });
+});
+</script>
+{% endblock %}

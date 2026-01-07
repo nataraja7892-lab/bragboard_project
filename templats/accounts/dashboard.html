@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+
+    <style>
+        body {
+            background: #f6f7fb;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .info {
+            margin: 15px 0;
+            padding: 12px;
+            background: #eef2ff;
+            border-left: 4px solid #4c6ef5;
+            border-radius: 6px;
+        }
+
+        a.logout {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 16px;
+            background: #d6336c;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        a.logout:hover {
+            background: #b02754;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Welcome, {{ request.user.username }} 👋</h2>
+
+    <div class="info">
+        <strong>Department:</strong> {{ request.user.department }}
+    </div>
+
+    <div class="info">
+        <strong>Role:</strong> {{ request.user.role }}
+    </div>
+
+    <a href="{% url 'logout' %}" class="logout">Logout</a>
+</div>
+
+</body>
+</html>

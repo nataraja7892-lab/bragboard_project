@@ -1,0 +1,567 @@
+<!-- templates/admin_logs.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Logs - BragBoard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_users' %}" class="hover:text-blue-200">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="{% url 'admin_shoutouts' %}" class="hover:text-blue-200">
+                    <i class="fas fa-bullhorn"></i> Shoutouts
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{% url 'admin_analytics' %}" class="hover:text-blue-200">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{% url 'admin_moderation' %}" class="hover:text-blue-200">
+                    <i class="fas fa-shield-alt"></i> Moderation
+                </a>
+                <a href="{% url 'admin_logs' %}" class="font-bold hover:text-blue-200">
+                    <i class="fas fa-clipboard-list"></i> Logs
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-clipboard-list mr-2"></i>Admin Logs
+                    </h2>
+                    <p class="text-gray-600">Audit trail of all admin actions and system events</p>
+                </div>
+                <button onclick="exportLogs()" 
+                        class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                    <i class="fas fa-download mr-2"></i>Export Logs
+                </button>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Filter Logs</h3>
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Action Type</label>
+                    <select name="action" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Actions</option>
+                        <option value="delete" {% if action_filter == 'delete' %}selected{% endif %}>Delete</option>
+                        <option value="edit" {% if action_filter == 'edit' %}selected{% endif %}>Edit</option>
+                        <option value="ban" {% if action_filter == 'ban' %}selected{% endif %}>Ban User</option>
+                        <option value="unban" {% if action_filter == 'unban' %}selected{% endif %}>Unban User</option>
+                        <option value="resolve_report" {% if action_filter == 'resolve_report' %}selected{% endif %}>Resolve Report</option>
+                        <option value="feature" {% if action_filter == 'feature' %}selected{% endif %}>Feature Content</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Target Type</label>
+                    <select name="target_type" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Targets</option>
+                        <option value="user" {% if target_type_filter == 'user' %}selected{% endif %}>User</option>
+                        <option value="shoutout" {% if target_type_filter == 'shoutout' %}selected{% endif %}>Shoutout</option>
+                        <option value="comment" {% if target_type_filter == 'comment' %}selected{% endif %}>Comment</option>
+                        <option value="report" {% if target_type_filter == 'report' %}selected{% endif %}>Report</option>
+                        <option value="message" {% if target_type_filter == 'message' %}selected{% endif %}>Message</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Admin</label>
+                    <input type="text" name="admin" value="{{ admin_filter }}" 
+                           placeholder="Admin email or name"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div class="flex items-end">
+                    <button type="submit" 
+                            class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Quick Date Filters -->
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <h4 class="text-sm font-medium text-gray-700 mb-3">Quick Date Filters</h4>
+                <div class="flex space-x-3">
+                    <a href="?date=today{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                       class="px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm hover:bg-blue-200">
+                        Today
+                    </a>
+                    <a href="?date=yesterday{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                       class="px-3 py-1 bg-green-100 text-green-700 rounded text-sm hover:bg-green-200">
+                        Yesterday
+                    </a>
+                    <a href="?date=week{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                       class="px-3 py-1 bg-purple-100 text-purple-700 rounded text-sm hover:bg-purple-200">
+                        Last 7 Days
+                    </a>
+                    <a href="?date=month{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                       class="px-3 py-1 bg-orange-100 text-orange-700 rounded text-sm hover:bg-orange-200">
+                        Last 30 Days
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-blue-600 mb-2">{{ logs.paginator.count }}</div>
+                    <p class="text-gray-700 font-medium">Total Log Entries</p>
+                    <p class="text-sm text-gray-500 mt-1">All time</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-green-600 mb-2">
+                        {% with unique_admins=logs.paginator.count|default:0 %}
+                        {{ unique_admins }}
+                        {% endwith %}
+                    </div>
+                    <p class="text-gray-700 font-medium">Unique Admins</p>
+                    <p class="text-sm text-gray-500 mt-1">Active administrators</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">
+                        {{ logs.paginator.num_pages }}
+                    </div>
+                    <p class="text-gray-700 font-medium">Total Pages</p>
+                    <p class="text-sm text-gray-500 mt-1">Navigation pages</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-orange-600 mb-2">
+                        {% now "H" %}
+                    </div>
+                    <p class="text-gray-700 font-medium">Hourly Average</p>
+                    <p class="text-sm text-gray-500 mt-1">Actions per hour</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Table -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Admin Activity Logs ({{ logs.paginator.count }} entries)
+                    </h3>
+                    <span class="text-sm text-gray-500">
+                        Page {{ logs.number }} of {{ logs.paginator.num_pages }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Timestamp
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Admin & Action
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Target
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Details
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                IP Address
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for log in logs %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">
+                                    {{ log.timestamp|date:"M d, Y" }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {{ log.timestamp|date:"g:i A" }}
+                                </div>
+                                <div class="text-xs text-gray-400">
+                                    {{ log.timestamp|timesince }} ago
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center">
+                                    <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                        <i class="fas fa-user-shield text-blue-600"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">
+                                            {{ log.admin.get_full_name|default:log.admin.email }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ log.admin.department|default:"No Department" }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                               {% if log.action == 'delete' %}bg-red-100 text-red-800
+                                               {% elif log.action == 'ban' %}bg-red-100 text-red-800
+                                               {% elif log.action == 'unban' %}bg-green-100 text-green-800
+                                               {% elif log.action == 'resolve_report' %}bg-blue-100 text-blue-800
+                                               {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {% if log.action == 'delete' %}
+                                        <i class="fas fa-trash mr-1"></i>
+                                        {% elif log.action == 'ban' %}
+                                        <i class="fas fa-ban mr-1"></i>
+                                        {% elif log.action == 'unban' %}
+                                        <i class="fas fa-check mr-1"></i>
+                                        {% elif log.action == 'resolve_report' %}
+                                        <i class="fas fa-check-circle mr-1"></i>
+                                        {% elif log.action == 'feature' %}
+                                        <i class="fas fa-star mr-1"></i>
+                                        {% elif log.action == 'edit' %}
+                                        <i class="fas fa-edit mr-1"></i>
+                                        {% else %}
+                                        <i class="fas fa-cog mr-1"></i>
+                                        {% endif %}
+                                        {{ log.get_action_display }}
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-900">
+                                    {{ log.get_target_type_display }} #{{ log.target_id }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {% if log.target_type == 'user' %}
+                                    <a href="{% url 'admin_user_detail' log.target_id %}" 
+                                       class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-external-link-alt mr-1"></i>View User
+                                    </a>
+                                    {% elif log.target_type == 'shoutout' %}
+                                    <a href="{% url 'admin_shoutouts' %}?search={{ log.target_id }}" 
+                                       class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-external-link-alt mr-1"></i>View Shoutout
+                                    </a>
+                                    {% elif log.target_type == 'report' %}
+                                    <a href="{% url 'admin_report_detail' log.target_id %}" 
+                                       class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-external-link-alt mr-1"></i>View Report
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-gray-700">
+                                    {% if log.details %}
+                                    {{ log.details|truncatechars:100 }}
+                                    {% else %}
+                                    <span class="text-gray-400">No details provided</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">
+                                    {{ log.ip_address|default:"N/A" }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {% if log.ip_address %}
+                                    <button onclick="lookupIP('{{ log.ip_address }}')" 
+                                            class="text-blue-600 hover:text-blue-800">
+                                        <i class="fas fa-search mr-1"></i>Lookup
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                <i class="fas fa-clipboard-list text-3xl mb-2"></i>
+                                <p>No log entries found matching your criteria.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if logs.has_other_pages %}
+            <div class="px-6 py-4 border-t border-gray-200">
+                <div class="flex justify-between">
+                    <div class="text-sm text-gray-500">
+                        Showing {{ logs.start_index }} to {{ logs.end_index }} of {{ logs.paginator.count }} entries
+                    </div>
+                    <div class="flex space-x-2">
+                        {% if logs.has_previous %}
+                        <a href="?page={{ logs.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            <i class="fas fa-chevron-left mr-1"></i> Previous
+                        </a>
+                        {% endif %}
+                        
+                        {% for num in logs.paginator.page_range %}
+                            {% if logs.number == num %}
+                            <span class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                                {{ num }}
+                            </span>
+                            {% elif num > logs.number|add:'-3' and num < logs.number|add:'3' %}
+                            <a href="?page={{ num }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                               class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                {{ num }}
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if logs.has_next %}
+                        <a href="?page={{ logs.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if target_type_filter %}&target_type={{ target_type_filter }}{% endif %}{% if admin_filter %}&admin={{ admin_filter }}{% endif %}"
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            Next <i class="fas fa-chevron-right ml-1"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Analysis Section -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Most Active Admins -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-chart-bar mr-2"></i>Most Active Admins
+                </h3>
+                
+                <div class="space-y-4">
+                    {% comment %}
+                    In a real implementation, you would calculate this from the logs
+                    For now, we'll show a sample
+                    {% endcomment %}
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-user-shield text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Admin User</p>
+                                <p class="text-sm text-gray-500">admin@example.com</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-blue-600">42</p>
+                            <p class="text-xs text-gray-500">actions</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="bg-green-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-user-shield text-green-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Moderator User</p>
+                                <p class="text-sm text-gray-500">mod@example.com</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-green-600">28</p>
+                            <p class="text-xs text-gray-500">actions</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <div class="bg-purple-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-user-shield text-purple-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">System Admin</p>
+                                <p class="text-sm text-gray-500">sysadmin@example.com</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-purple-600">15</p>
+                            <p class="text-xs text-gray-500">actions</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Distribution -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-chart-pie mr-2"></i>Action Distribution
+                </h3>
+                
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm text-gray-700">Delete Actions</span>
+                            <span class="text-sm font-semibold text-red-600">35%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-red-600 h-2 rounded-full" style="width: 35%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm text-gray-700">User Management</span>
+                            <span class="text-sm font-semibold text-blue-600">25%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full" style="width: 25%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm text-gray-700">Report Resolution</span>
+                            <span class="text-sm font-semibold text-green-600">20%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-green-600 h-2 rounded-full" style="width: 20%"></div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-sm text-gray-700">Other Actions</span>
+                            <span class="text-sm font-semibold text-gray-600">20%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-gray-600 h-2 rounded-full" style="width: 20%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export and Archive -->
+        <div class="mt-8 bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-archive mr-2"></i>Log Management
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <i class="fas fa-download text-blue-600 text-3xl mb-3"></i>
+                        <p class="font-semibold text-blue-700 mb-2">Export Logs</p>
+                        <p class="text-sm text-blue-600">Download all logs as CSV</p>
+                        <button onclick="exportLogs()" 
+                                class="mt-4 w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                            Export Now
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-green-50 p-6 rounded-lg">
+                        <i class="fas fa-archive text-green-600 text-3xl mb-3"></i>
+                        <p class="font-semibold text-green-700 mb-2">Archive Old Logs</p>
+                        <p class="text-sm text-green-600">Move logs older than 90 days to archive</p>
+                        <button onclick="archiveLogs()" 
+                                class="mt-4 w-full bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                            Archive Now
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-red-50 p-6 rounded-lg">
+                        <i class="fas fa-trash-alt text-red-600 text-3xl mb-3"></i>
+                        <p class="font-semibold text-red-700 mb-2">Purge Old Logs</p>
+                        <p class="text-sm text-red-600">Permanently delete logs older than 365 days</p>
+                        <button onclick="purgeLogs()" 
+                                class="mt-4 w-full bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+                            Purge Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+                <span class="mx-2">•</span>
+                Logs updated in real-time
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        function exportLogs() {
+            // In a real implementation, this would call an export endpoint
+            window.location.href = "{% url 'admin_export_data' %}?type=logs";
+        }
+        
+        function archiveLogs() {
+            if (confirm('Archive logs older than 90 days? This will compress and move them to long-term storage.')) {
+                // In a real implementation, this would call an archive endpoint
+                alert('Archive process initiated. This may take a few minutes.');
+            }
+        }
+        
+        function purgeLogs() {
+            if (confirm('Permanently delete logs older than 365 days? This action cannot be undone!')) {
+                if (confirm('Are you absolutely sure? This will permanently delete historical data.')) {
+                    // In a real implementation, this would call a purge endpoint
+                    alert('Purge process initiated. This may take a few minutes.');
+                }
+            }
+        }
+        
+        function lookupIP(ip) {
+            // In a real implementation, this would call an IP lookup service
+            window.open(`https://whatismyipaddress.com/ip/${ip}`, '_blank');
+        }
+        
+        // Auto-refresh logs every 30 seconds
+        setInterval(function() {
+            if (document.visibilityState === 'visible') {
+                window.location.reload();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

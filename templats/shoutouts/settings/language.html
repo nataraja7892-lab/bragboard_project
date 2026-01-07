@@ -1,0 +1,139 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>🌍 Language & Region</h2>
+    <p>Set your preferred language, timezone, and date format</p>
+</div>
+
+<form method="POST" class="settings-form">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🗣️</span>
+            Language
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.language.id_for_label }}">
+                Interface Language
+            </label>
+            {{ form.language }}
+            <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                Choose your preferred language for the interface
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>⏰</span>
+            Time & Date
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.timezone.id_for_label }}">
+                Timezone
+            </label>
+            {{ form.timezone }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.date_format.id_for_label }}">
+                Date Format
+            </label>
+            {{ form.date_format }}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.time_format.id_for_label }}">
+                Time Format
+            </label>
+            {{ form.time_format }}
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🔤</span>
+            Preview
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+            <div style="margin-bottom: 15px;">
+                <strong>Current Date:</strong> 
+                <span id="datePreview">{{ current_date }}</span>
+            </div>
+            <div>
+                <strong>Current Time:</strong> 
+                <span id="timePreview">{{ current_time }}</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <span>💾</span>
+            Save Language Settings
+        </button>
+        <a href="{% url 'settings' %}" class="btn btn-secondary">
+            <span>←</span>
+            Cancel
+        </a>
+    </div>
+</form>
+
+<script>
+// Update preview when form changes
+document.getElementById('id_date_format').addEventListener('change', updatePreview);
+document.getElementById('id_time_format').addEventListener('change', updatePreview);
+
+function updatePreview() {
+    const dateFormat = document.getElementById('id_date_format').value;
+    const timeFormat = document.getElementById('id_time_format').value;
+    const now = new Date();
+    
+    // Format date
+    let formattedDate;
+    switch(dateFormat) {
+        case 'Y-m-d':
+            formattedDate = now.toISOString().split('T')[0];
+            break;
+        case 'd/m/Y':
+            formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            break;
+        case 'm/d/Y':
+            formattedDate = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}/${now.getFullYear()}`;
+            break;
+        case 'd M, Y':
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            formattedDate = `${now.getDate()} ${months[now.getMonth()]}, ${now.getFullYear()}`;
+            break;
+        case 'M d, Y':
+            formattedDate = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+            break;
+        default:
+            formattedDate = now.toLocaleDateString();
+    }
+    
+    // Format time
+    let formattedTime;
+    if (timeFormat === '24') {
+        formattedTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    } else {
+        let hours = now.getHours();
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        formattedTime = `${hours}:${String(now.getMinutes()).padStart(2, '0')} ${ampm}`;
+    }
+    
+    document.getElementById('datePreview').textContent = formattedDate;
+    document.getElementById('timePreview').textContent = formattedTime;
+}
+
+// Initialize preview
+updatePreview();
+</script>
+{% endblock %}

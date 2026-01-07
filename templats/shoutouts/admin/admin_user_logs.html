@@ -1,0 +1,479 @@
+<!-- templates/admin_user_logs.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Activity Logs - BragBoard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_users' %}" class="hover:text-blue-200">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="{% url 'admin_user_logs' %}" class="font-bold hover:text-blue-200">
+                    <i class="fas fa-history"></i> User Logs
+                </a>
+                <a href="{% url 'admin_shoutouts' %}" class="hover:text-blue-200">
+                    <i class="fas fa-bullhorn"></i> Shoutouts
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{% url 'admin_analytics' %}" class="hover:text-blue-200">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{% url 'admin_moderation' %}" class="hover:text-blue-200">
+                    <i class="fas fa-shield-alt"></i> Moderation
+                </a>
+                <a href="{% url 'admin_logs' %}" class="hover:text-blue-200">
+                    <i class="fas fa-clipboard-list"></i> Admin Logs
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-history mr-2"></i>User Activity Logs
+                    </h2>
+                    <p class="text-gray-600">Monitor all user activities across the platform</p>
+                </div>
+                <div class="text-sm text-gray-500">
+                    Total: {{ total_logs }} logs
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Logs</p>
+                        <h3 class="text-3xl font-bold text-blue-600">{{ total_logs }}</h3>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-database text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">All time activity records</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Today's Logs</p>
+                        <h3 class="text-3xl font-bold text-green-600">{{ today_logs }}</h3>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-calendar-day text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">Activities today</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Active Users Today</p>
+                        <h3 class="text-3xl font-bold text-purple-600">{{ unique_users_today }}</h3>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <i class="fas fa-user-check text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">Unique users active today</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Log Retention</p>
+                        <h3 class="text-3xl font-bold text-orange-600">90 days</h3>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-save text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">Logs are kept for 90 days</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Filter Logs</h3>
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">User</label>
+                    <select name="user_id" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Users</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}" {% if user_id_filter == u.id|stringformat:"i" %}selected{% endif %}>
+                                {{ u.email }} ({{ u.username }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Action</label>
+                    <select name="action" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Actions</option>
+                        {% for action_code, action_name in actions %}
+                            <option value="{{ action_code }}" {% if action_filter == action_code %}selected{% endif %}>
+                                {{ action_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date From</label>
+                    <input type="date" name="date_from" value="{{ date_from }}" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date To</label>
+                    <input type="date" name="date_to" value="{{ date_to }}" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                    <input type="text" name="search" value="{{ search }}" 
+                           placeholder="Email, IP, or details"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div class="md:col-span-5 flex justify-end space-x-4">
+                    <button type="submit" 
+                            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'admin_user_logs' %}" 
+                       class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
+                        <i class="fas fa-times mr-2"></i>Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Main Logs Table -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex justify-between items-center">
+                            <h3 class="text-lg font-semibold text-gray-800">
+                                Activity Logs ({{ logs.paginator.count }} found)
+                            </h3>
+                            <span class="text-sm text-gray-500">
+                                Page {{ logs.number }} of {{ logs.paginator.num_pages }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        User & Time
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Action
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Details
+                                    </th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        IP Address
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for log in logs %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center">
+                                            <div class="flex-shrink-0 h-10 w-10">
+                                                {% if log.user.profile_image %}
+                                                <img class="h-10 w-10 rounded-full" src="{{ log.user.profile_image.url }}" alt="">
+                                                {% else %}
+                                                <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                                    <i class="fas fa-user text-blue-600"></i>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">
+                                                    {{ log.user.get_full_name|default:log.user.email }}
+                                                </div>
+                                                <div class="text-xs text-gray-500">
+                                                    {{ log.created_at|date:"M d, Y" }}
+                                                </div>
+                                                <div class="text-xs text-gray-400">
+                                                    {{ log.created_at|time:"g:i A" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                   {% if log.action == 'login' %}bg-green-100 text-green-800
+                                                   {% elif log.action == 'logout' %}bg-gray-100 text-gray-800
+                                                   {% elif 'create' in log.action %}bg-blue-100 text-blue-800
+                                                   {% elif 'delete' in log.action %}bg-red-100 text-red-800
+                                                   {% else %}bg-purple-100 text-purple-800{% endif %}">
+                                            {% if log.action == 'login' %}
+                                            <i class="fas fa-sign-in-alt mr-1"></i>
+                                            {% elif log.action == 'logout' %}
+                                            <i class="fas fa-sign-out-alt mr-1"></i>
+                                            {% elif 'create' in log.action %}
+                                            <i class="fas fa-plus mr-1"></i>
+                                            {% elif 'delete' in log.action %}
+                                            <i class="fas fa-trash mr-1"></i>
+                                            {% else %}
+                                            <i class="fas fa-cog mr-1"></i>
+                                            {% endif %}
+                                            {{ log.get_action_display }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm text-gray-700">
+                                            {{ log.details|truncatechars:80|default:"No details" }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">
+                                            {{ log.ip_address|default:"N/A" }}
+                                        </div>
+                                        {% if log.user_agent %}
+                                        <div class="text-xs text-gray-500">
+                                            {{ log.user_agent|truncatechars:30 }}
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+                                        <i class="fas fa-search text-3xl mb-2"></i>
+                                        <p>No activity logs found matching your criteria.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if logs.has_other_pages %}
+                    <div class="px-6 py-4 border-t border-gray-200">
+                        <div class="flex justify-between">
+                            <div class="text-sm text-gray-500">
+                                Showing {{ logs.start_index }} to {{ logs.end_index }} of {{ logs.paginator.count }} logs
+                            </div>
+                            <div class="flex space-x-2">
+                                {% if logs.has_previous %}
+                                <a href="?page={{ logs.previous_page_number }}{% if user_id_filter %}&user_id={{ user_id_filter }}{% endif %}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+                                   class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                    <i class="fas fa-chevron-left mr-1"></i> Previous
+                                </a>
+                                {% endif %}
+                                
+                                {% for num in logs.paginator.page_range %}
+                                    {% if logs.number == num %}
+                                    <span class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                                        {{ num }}
+                                    </span>
+                                    {% elif num > logs.number|add:'-3' and num < logs.number|add:'3' %}
+                                    <a href="?page={{ num }}{% if user_id_filter %}&user_id={{ user_id_filter }}{% endif %}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+                                       class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                        {{ num }}
+                                    </a>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if logs.has_next %}
+                                <a href="?page={{ logs.next_page_number }}{% if user_id_filter %}&user_id={{ user_id_filter }}{% endif %}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}{% if search %}&search={{ search }}{% endif %}"
+                                   class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                    Next <i class="fas fa-chevron-right ml-1"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar Stats -->
+            <div class="space-y-8">
+                <!-- Top Active Users -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-trophy mr-2"></i>Top Active Users
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        {% for user in top_users %}
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div class="mr-3 text-gray-500 font-bold">
+                                    #{{ forloop.counter }}
+                                </div>
+                                <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                    <i class="fas fa-user text-blue-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">{{ user.get_full_name|default:user.email }}</p>
+                                    <p class="text-xs text-gray-500">{{ user.department|default:"No dept" }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold text-blue-600">{{ user.log_count }}</p>
+                                <p class="text-xs text-gray-500">activities</p>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4 text-gray-500">
+                            <i class="fas fa-user-slash text-2xl mb-2"></i>
+                            <p>No user data</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Most Common Actions -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-chart-pie mr-2"></i>Common Actions
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        {% for action in common_actions %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm text-gray-700">
+                                    {% for code, name in actions %}
+                                        {% if code == action.action %}{{ name }}{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="text-sm font-semibold text-blue-600">{{ action.count }}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-blue-600 h-2 rounded-full" 
+                                     style="width: {% widthratio action.count total_logs 100 %}%"></div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center py-4 text-gray-500">
+                            <i class="fas fa-chart-bar text-2xl mb-2"></i>
+                            <p>No action data</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-bolt mr-2"></i>Quick Actions
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <a href="{% url 'admin_user_logs' %}?date_from={% now 'Y-m-d' %}" 
+                           class="block p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition">
+                            <i class="fas fa-calendar-day text-blue-600 mr-2"></i>
+                            <span class="font-medium text-blue-700">Today's Activities</span>
+                        </a>
+                        
+                        <a href="{% url 'admin_user_logs' %}?action=login" 
+                           class="block p-3 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition">
+                            <i class="fas fa-sign-in-alt text-green-600 mr-2"></i>
+                            <span class="font-medium text-green-700">Login Logs</span>
+                        </a>
+                        
+                        <a href="{% url 'admin_user_logs' %}?action=shoutout_create" 
+                           class="block p-3 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 transition">
+                            <i class="fas fa-bullhorn text-purple-600 mr-2"></i>
+                            <span class="font-medium text-purple-700">Shoutout Creation</span>
+                        </a>
+                        
+                        <button onclick="exportUserLogs()" 
+                                class="w-full p-3 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition text-left">
+                            <i class="fas fa-download text-gray-600 mr-2"></i>
+                            <span class="font-medium text-gray-700">Export Logs</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+                <span class="mx-2">•</span>
+                Logs updated in real-time
+            </p>
+        </div>
+    </footer>
+
+    <script>
+    function exportUserLogs() {
+        // Build export URL with current filters
+        let exportUrl = "{% url 'admin_export_data' %}?type=user_logs";
+        
+        // Add filters
+        const params = new URLSearchParams(window.location.search);
+        params.forEach((value, key) => {
+            exportUrl += `&${key}=${encodeURIComponent(value)}`;
+        });
+        
+        window.location.href = exportUrl;
+    }
+    
+    // Auto-refresh every 30 seconds
+    setInterval(function() {
+        if (document.visibilityState === 'visible') {
+            window.location.reload();
+        }
+    }, 30000);
+    </script>
+</body>
+</html> 

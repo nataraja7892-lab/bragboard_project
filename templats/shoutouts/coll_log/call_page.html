@@ -1,0 +1,1658 @@
+<!-- shoutouts/templates/shoutouts/call_page.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call - Instagram Style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #000;
+            color: white;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* WhatsApp/Instagram inspired call interface */
+        .call-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top bar */
+        .call-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+        }
+
+        .call-info {
+            text-align: center;
+            flex: 1;
+        }
+
+        .call-type {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .call-timer {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* User info section */
+        .user-section {
+            text-align: center;
+            margin-top: 80px;
+            z-index: 10;
+        }
+
+        .user-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #405de6, #833ab4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            border: 4px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .avatar-initial {
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .avatar-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .call-status {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .ringing-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .ringing-dot {
+            width: 8px;
+            height: 8px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: ringingPulse 1.4s infinite;
+        }
+
+        .ringing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ringing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* Video containers */
+        .video-section {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .remote-video-container {
+            width: 100%;
+            height: 100%;
+            background: #111;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #remoteVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-video-container {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 120px;
+            height: 160px;
+            background: #222;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid white;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Call controls */
+        .call-controls {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 30px 0;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 40px 40px 0 0;
+            backdrop-filter: blur(20px);
+            position: relative;
+            z-index: 50;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 28px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .answer-btn {
+            background: #4CAF50;
+            color: white;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .end-btn {
+            background: #ff3040;
+            color: white;
+            box-shadow: 0 8px 25px rgba(255, 48, 64, 0.4);
+        }
+
+        .mute-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .video-toggle-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .speaker-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-active {
+            background: #ff9800;
+            color: white;
+        }
+
+        /* Status indicators */
+        .status-indicators {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .status-badge {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Call quality */
+        .call-quality {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Connection status */
+        .connection-status {
+            position: absolute;
+            bottom: 120px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Animations */
+        @keyframes ringingPulse {
+            0%, 100% {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 20px rgba(76, 175, 80, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(76, 175, 80, 0);
+            }
+        }
+
+        .pulse-ring {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .call-controls {
+                gap: 20px;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .user-avatar {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .local-video-container {
+                width: 100px;
+                height: 140px;
+            }
+        }
+
+        /* Blur effect for background */
+        .blur-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            filter: blur(20px);
+            opacity: 0.3;
+            z-index: 1;
+        }
+
+        /* Call buttons in conversation */
+        .call-buttons-container {
+            display: flex;
+            gap: 15px;
+            margin-left: auto;
+        }
+
+        .call-btn {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .voice-call-btn {
+            background: #0095f6;
+            color: white;
+        }
+
+        .video-call-btn {
+            background: #e1306c;
+            color: white;
+        }
+
+        .call-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal for call options */
+        .call-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .call-modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        .call-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .call-option-btn {
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .call-option-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .voice-option {
+            background: #0095f6;
+            color: white;
+        }
+
+        .video-option {
+            background: #e1306c;
+            color: white;
+        }
+
+        .cancel-option {
+            background: #efefef;
+            color: #262626;
+        }
+    </style>
+</head>
+<body>
+    <div class="call-container" id="callContainer">
+        <!-- Background blur -->
+        <div class="blur-background"></div>
+        
+        <!-- Header -->
+        <div class="call-header">
+            <button class="back-btn" onclick="endCallAndReturn()">←</button>
+            <div class="call-info">
+                <div class="call-type" id="callTypeDisplay">Voice Call</div>
+                <div class="call-timer" id="callTimer">00:00</div>
+            </div>
+            <div style="width: 40px;"></div> <!-- Spacer -->
+        </div>
+
+        <!-- Status indicators -->
+        <div class="status-indicators">
+            <div class="status-badge" id="connectionStatus">
+                <span>📶</span> <span>Good</span>
+            </div>
+            <div class="status-badge" id="batteryStatus">
+                <span>🔋</span> <span>85%</span>
+            </div>
+        </div>
+
+        <!-- User info (shown when no video or during ringing) -->
+        <div class="user-section" id="userSection">
+            <div class="user-avatar" id="userAvatar">
+                <div class="avatar-initial" id="avatarInitial">U</div>
+            </div>
+            <div class="user-name" id="userName">User</div>
+            <div class="call-status" id="callStatus">Calling...</div>
+            <div class="ringing-indicator" id="ringingIndicator" style="display: none;">
+                <div class="ringing-dot"></div>
+                <div class="ringing-dot"></div>
+                <div class="ringing-dot"></div>
+            </div>
+        </div>
+
+        <!-- Video section -->
+        <div class="video-section" id="videoSection" style="display: none;">
+            <div class="remote-video-container">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <div class="connection-status" id="remoteConnectionStatus">
+                    Connecting...
+                </div>
+            </div>
+            <div class="local-video-container">
+                <video id="localVideo" autoplay muted playsinline></video>
+            </div>
+        </div>
+
+        <!-- Call quality indicator -->
+        <div class="call-quality" id="callQuality" style="display: none;">
+            <span>📡</span> <span>Excellent</span>
+        </div>
+
+        <!-- Call controls -->
+        <div class="call-controls">
+            <button class="control-btn mute-btn" id="muteBtn" onclick="toggleMute()" title="Mute">
+                🎤
+            </button>
+            
+            <button class="control-btn speaker-btn" id="speakerBtn" onclick="toggleSpeaker()" title="Speaker">
+                🔊
+            </button>
+            
+            <button class="control-btn video-toggle-btn" id="videoToggleBtn" onclick="toggleVideo()" title="Camera">
+                📷
+            </button>
+            
+            <button class="control-btn end-btn" id="endCallBtn" onclick="endCall()" title="End Call">
+                📞
+            </button>
+            
+            <button class="control-btn answer-btn" id="answerBtn" onclick="answerCall()" title="Answer" style="display: none;">
+                📞
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden elements for call data -->
+    <input type="hidden" id="callId" value="{{ call_id }}">
+    <input type="hidden" id="userId" value="{{ user_id }}">
+    <input type="hidden" id="callDirection" value="{{ direction }}">
+    <input type="hidden" id="callType" value="{{ call_type }}">
+    <input type="hidden" id="callerName" value="{{ caller_name }}">
+    <input type="hidden" id="callerAvatar" value="{{ caller_avatar }}">
+
+    <!-- Audio element for ringing sound -->
+    <audio id="ringingAudio" loop style="display: none;"></audio>
+
+    <script>
+        // ========== GLOBAL VARIABLES ==========
+        let callId = document.getElementById('callId').value;
+        let userId = document.getElementById('userId').value;
+        let callDirection = document.getElementById('callDirection').value;
+        let callType = document.getElementById('callType').value;
+        let callerName = document.getElementById('callerName').value;
+        let callerAvatar = document.getElementById('callerAvatar').value;
+        
+        let localStream = null;
+        let peerConnection = null;
+        let callStartTime = null;
+        let callTimerInterval = null;
+        let isMuted = false;
+        let isVideoOn = callType === 'video';
+        let isSpeakerOn = false;
+        let webSocket = null;
+        let isCallConnected = false;
+        
+        // Better STUN/TURN servers configuration
+        const iceServers = {
+            iceServers: [
+                // Free STUN servers
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun3.l.google.com:19302' },
+                { urls: 'stun:stun4.l.google.com:19302' },
+                { urls: 'stun:stun.ekiga.net' },
+                { urls: 'stun:stun.ideasip.com' },
+                { urls: 'stun:stun.rixtelecom.se' },
+                { urls: 'stun:stun.schlund.de' },
+                { urls: 'stun:stun.stunprotocol.org:3478' },
+                { urls: 'stun:stun.voiparound.com' },
+                { urls: 'stun:stun.voipbuster.com' },
+                { urls: 'stun:stun.voipstunt.com' },
+                { urls: 'stun:stun.voxgratia.org' },
+                
+                // For production, add TURN servers here:
+                // {
+                //     urls: 'turn:your-turn-server.com:3478',
+                //     username: 'username',
+                //     credential: 'password'
+                // }
+            ],
+            iceCandidatePoolSize: 10
+        };
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Call page loaded:', {
+                callId, userId, callDirection, callType, callerName
+            });
+            
+            // Update UI based on call type
+            document.getElementById('callTypeDisplay').textContent = 
+                callType === 'video' ? 'Video Call' : 'Voice Call';
+            document.getElementById('userName').textContent = callerName;
+            document.getElementById('avatarInitial').textContent = callerName.charAt(0).toUpperCase();
+            
+            // Set avatar image if available
+            if (callerAvatar && callerAvatar !== 'None') {
+                const avatarElement = document.getElementById('userAvatar');
+                avatarElement.innerHTML = `<img src="${callerAvatar}" class="avatar-image" alt="${callerName}">`;
+            }
+            
+            // Show/hide video section
+            if (callType === 'video') {
+                document.getElementById('videoSection').style.display = 'block';
+                document.getElementById('callQuality').style.display = 'flex';
+            }
+            
+            // Show answer button for incoming calls
+            if (callDirection === 'incoming') {
+                document.getElementById('answerBtn').style.display = 'flex';
+                document.getElementById('endCallBtn').style.display = 'none';
+                document.getElementById('callStatus').textContent = 'Incoming call...';
+                document.getElementById('ringingIndicator').style.display = 'flex';
+                playRingingSound();
+            } else {
+                document.getElementById('callStatus').textContent = 'Calling...';
+                document.getElementById('ringingIndicator').style.display = 'flex';
+                playRingingSound();
+                
+                // Start local media first
+                await startLocalMedia();
+                
+                // Then connect WebSocket
+                connectWebSocket();
+            }
+            
+            // Update battery status (simulated)
+            updateBatteryStatus();
+            
+            // Start call status monitoring
+            monitorCallStatus();
+        });
+
+        // ========== WEBSOCKET FOR REAL-TIME ==========
+        function connectWebSocket() {
+            try {
+                const wsScheme = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const wsUrl = `${wsScheme}//${window.location.host}/ws/call/${callId}/`;
+                
+                console.log('Connecting to WebSocket:', wsUrl);
+                
+                webSocket = new WebSocket(wsUrl);
+                
+                webSocket.onopen = function() {
+                    console.log('WebSocket connected successfully');
+                    
+                    // Send join message
+                    sendWebSocketMessage({
+                        type: 'join',
+                        call_id: callId,
+                        user_id: userId,
+                        direction: callDirection,
+                        call_type: callType
+                    });
+                    
+                    // For outgoing calls, create peer connection after WebSocket is open
+                    if (callDirection === 'outgoing') {
+                        setTimeout(() => {
+                            createPeerConnection();
+                        }, 1000);
+                    }
+                };
+                
+                webSocket.onmessage = function(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        console.log('WebSocket message received:', data.type);
+                        handleWebSocketMessage(data);
+                    } catch (error) {
+                        console.error('Error parsing WebSocket message:', error);
+                    }
+                };
+                
+                webSocket.onclose = function(event) {
+                    console.log('WebSocket disconnected:', event.code, event.reason);
+                    
+                    if (!event.wasClean) {
+                        console.log('Unexpected disconnect, reconnecting...');
+                        setTimeout(connectWebSocket, 3000);
+                    }
+                };
+                
+                webSocket.onerror = function(error) {
+                    console.error('WebSocket error:', error);
+                };
+                
+            } catch (error) {
+                console.error('Error creating WebSocket:', error);
+            }
+        }
+        
+        function sendWebSocketMessage(message) {
+            if (webSocket && webSocket.readyState === WebSocket.OPEN) {
+                try {
+                    webSocket.send(JSON.stringify(message));
+                    console.log('WebSocket message sent:', message.type);
+                } catch (error) {
+                    console.error('Error sending WebSocket message:', error);
+                }
+            } else {
+                console.warn('WebSocket not connected, message not sent:', message.type);
+            }
+        }
+        
+        function handleWebSocketMessage(data) {
+            console.log('Handling WebSocket message:', data.type);
+            
+            switch(data.type) {
+                case 'offer':
+                    console.log('Received offer from peer');
+                    handleOffer(data.offer, data.call_type);
+                    break;
+                    
+                case 'answer':
+                    console.log('Received answer from peer');
+                    handleAnswer(data.answer);
+                    break;
+                    
+                case 'ice_candidate':
+                    console.log('Received ICE candidate from peer');
+                    handleIceCandidate(data.candidate);
+                    break;
+                    
+                case 'call_answered':
+                    console.log('Call answered by peer');
+                    handleCallAnswered();
+                    break;
+                    
+                case 'call_ended':
+                    console.log('Call ended by peer');
+                    handleCallEnded();
+                    break;
+                    
+                case 'user_joined':
+                    console.log('User joined call:', data.user_id);
+                    if (data.user_id != userId && callDirection === 'outgoing') {
+                        // Other user joined, create offer
+                        setTimeout(() => {
+                            createOffer();
+                        }, 1000);
+                    }
+                    break;
+                    
+                case 'user_left':
+                    console.log('User left call:', data.user_id);
+                    if (!isCallConnected) {
+                        showToast('Call ended - user left');
+                        setTimeout(endCall, 2000);
+                    }
+                    break;
+                    
+                case 'error':
+                    console.error('WebSocket error:', data.message);
+                    showToast(data.message);
+                    break;
+                    
+                default:
+                    console.log('Unknown message type:', data.type);
+            }
+        }
+
+        // ========== WEBRTC FUNCTIONS ==========
+        async function startLocalMedia() {
+            try {
+                console.log('Requesting media permissions...');
+                
+                const constraints = {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
+                    video: callType === 'video' ? {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user',
+                        frameRate: { ideal: 30 }
+                    } : false
+                };
+                
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                console.log('Media access granted, stream:', localStream);
+                
+                // Show local video
+                if (callType === 'video') {
+                    const localVideo = document.getElementById('localVideo');
+                    localVideo.srcObject = localStream;
+                    localVideo.onloadedmetadata = () => {
+                        console.log('Local video ready');
+                    };
+                }
+                
+                return localStream;
+                
+            } catch (error) {
+                console.error('Error accessing media:', error);
+                
+                let errorMessage = `Could not access ${callType === 'video' ? 'camera/microphone' : 'microphone'}. `;
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMessage += 'Please check permissions in your browser settings.';
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage += 'No camera/microphone found.';
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage += 'Camera/microphone is already in use.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showToast(errorMessage);
+                throw error;
+            }
+        }
+        
+        function createPeerConnection() {
+            try {
+                console.log('Creating peer connection...');
+                
+                // Create new RTCPeerConnection
+                peerConnection = new RTCPeerConnection(iceServers);
+                
+                // Add local stream tracks
+                if (localStream) {
+                    localStream.getTracks().forEach(track => {
+                        console.log('Adding track:', track.kind);
+                        peerConnection.addTrack(track, localStream);
+                    });
+                }
+                
+                // Handle remote stream
+                peerConnection.ontrack = function(event) {
+                    console.log('Remote track received:', event.track.kind);
+                    
+                    if (event.streams && event.streams[0]) {
+                        const remoteVideo = document.getElementById('remoteVideo');
+                        if (remoteVideo) {
+                            remoteVideo.srcObject = event.streams[0];
+                            document.getElementById('remoteConnectionStatus').textContent = 'Connected';
+                            console.log('Remote video stream set');
+                        }
+                    }
+                };
+                
+                // Handle ICE candidates
+                peerConnection.onicecandidate = function(event) {
+                    if (event.candidate) {
+                        console.log('New ICE candidate:', event.candidate);
+                        sendWebSocketMessage({
+                            type: 'ice_candidate',
+                            candidate: event.candidate,
+                            call_id: callId
+                        });
+                    } else {
+                        console.log('All ICE candidates gathered');
+                    }
+                };
+                
+                // Handle connection state
+                peerConnection.onconnectionstatechange = function() {
+                    console.log('Connection state changed:', peerConnection.connectionState);
+                    updateConnectionStatus();
+                    
+                    switch(peerConnection.connectionState) {
+                        case 'connected':
+                            isCallConnected = true;
+                            showToast('Call connected!');
+                            break;
+                        case 'disconnected':
+                            showToast('Connection lost, reconnecting...');
+                            break;
+                        case 'failed':
+                            showToast('Connection failed. Please try again.');
+                            break;
+                        case 'closed':
+                            console.log('Peer connection closed');
+                            break;
+                    }
+                };
+                
+                // Handle ICE connection state
+                peerConnection.oniceconnectionstatechange = function() {
+                    console.log('ICE connection state:', peerConnection.iceConnectionState);
+                    
+                    const statusElement = document.getElementById('remoteConnectionStatus');
+                    if (statusElement) {
+                        switch(peerConnection.iceConnectionState) {
+                            case 'checking':
+                                statusElement.textContent = 'Connecting...';
+                                break;
+                            case 'connected':
+                            case 'completed':
+                                statusElement.textContent = 'Connected';
+                                break;
+                            case 'disconnected':
+                                statusElement.textContent = 'Reconnecting...';
+                                break;
+                            case 'failed':
+                                statusElement.textContent = 'Connection failed';
+                                break;
+                            case 'closed':
+                                statusElement.textContent = 'Connection closed';
+                                break;
+                        }
+                    }
+                };
+                
+                // Handle ICE gathering state
+                peerConnection.onicegatheringstatechange = function() {
+                    console.log('ICE gathering state:', peerConnection.iceGatheringState);
+                };
+                
+                console.log('Peer connection created successfully');
+                return peerConnection;
+                
+            } catch (error) {
+                console.error('Error creating peer connection:', error);
+                showToast('Error setting up call connection');
+                return null;
+            }
+        }
+        
+        async function createOffer() {
+            try {
+                if (!peerConnection) {
+                    console.error('No peer connection to create offer');
+                    return;
+                }
+                
+                console.log('Creating offer...');
+                
+                const offerOptions = {
+                    offerToReceiveAudio: true,
+                    offerToReceiveVideo: callType === 'video'
+                };
+                
+                const offer = await peerConnection.createOffer(offerOptions);
+                console.log('Offer created:', offer.type);
+                
+                await peerConnection.setLocalDescription(offer);
+                console.log('Local description set');
+                
+                // Send offer via WebSocket
+                sendWebSocketMessage({
+                    type: 'offer',
+                    offer: offer,
+                    call_id: callId,
+                    call_type: callType
+                });
+                
+                console.log('Offer sent to peer');
+                
+            } catch (error) {
+                console.error('Error creating offer:', error);
+                showToast('Error creating call offer');
+            }
+        }
+        
+        async function handleOffer(offer, remoteCallType) {
+            try {
+                console.log('Handling offer from peer...');
+                
+                // If we don't have a peer connection yet, create one
+                if (!peerConnection) {
+                    // Make sure call type matches
+                    if (remoteCallType && remoteCallType !== callType) {
+                        callType = remoteCallType;
+                        document.getElementById('callTypeDisplay').textContent = 
+                            callType === 'video' ? 'Video Call' : 'Voice Call';
+                        
+                        if (callType === 'video') {
+                            document.getElementById('videoSection').style.display = 'block';
+                            document.getElementById('callQuality').style.display = 'flex';
+                        }
+                    }
+                    
+                    createPeerConnection();
+                }
+                
+                // Check if we already have a remote description
+                if (peerConnection.remoteDescription) {
+                    console.log('Already have remote description, ignoring duplicate offer');
+                    return;
+                }
+                
+                // Set remote description
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(offer));
+                console.log('Remote description set');
+                
+                // Create and send answer
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                console.log('Answer created and local description set');
+                
+                sendWebSocketMessage({
+                    type: 'answer',
+                    answer: answer,
+                    call_id: callId
+                });
+                
+                console.log('Answer sent to peer');
+                
+                // Update UI to show we're answering
+                if (callDirection === 'incoming') {
+                    document.getElementById('callStatus').textContent = 'Answering...';
+                }
+                
+            } catch (error) {
+                console.error('Error handling offer:', error);
+                
+                if (error.toString().includes('Called in wrong state: stable')) {
+                    console.log('Peer connection already stable, ignoring duplicate offer');
+                    return;
+                }
+                
+                showToast('Error handling call offer');
+            }
+        }
+        
+        async function handleAnswer(answer) {
+            try {
+                console.log('Handling answer from peer...');
+                
+                if (!peerConnection) {
+                    console.error('No peer connection to handle answer');
+                    return;
+                }
+                
+                // Check current signaling state
+                if (peerConnection.signalingState === 'have-local-offer') {
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+                    console.log('Remote description set from answer');
+                    
+                    // Call is now connected
+                    handleCallAnswered();
+                } else {
+                    console.log('Wrong signaling state for answer:', peerConnection.signalingState);
+                }
+                
+            } catch (error) {
+                console.error('Error handling answer:', error);
+                
+                if (error.toString().includes('Called in wrong state')) {
+                    console.log('Wrong state for setting remote description');
+                    return;
+                }
+                
+                showToast('Error handling call answer');
+            }
+        }
+        
+        async function handleIceCandidate(candidate) {
+            try {
+                if (!peerConnection) {
+                    console.error('No peer connection to add ICE candidate');
+                    return;
+                }
+                
+                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+                console.log('ICE candidate added');
+                
+            } catch (error) {
+                console.error('Error adding ICE candidate:', error);
+                
+                if (!error.toString().includes('The remote description was null')) {
+                    // Ignore this common error
+                    console.log('Ignoring ICE candidate error:', error.message);
+                }
+            }
+        }
+
+        // ========== CALL MANAGEMENT ==========
+        function handleCallAnswered() {
+            console.log('Call answered and connected');
+            
+            // Stop ringing sound
+            stopRingingSound();
+            
+            // Update UI
+            document.getElementById('callStatus').textContent = 'Connected';
+            document.getElementById('ringingIndicator').style.display = 'none';
+            
+            // Start call timer
+            startCallTimer();
+            
+            // Update UI for active call
+            if (callDirection === 'incoming') {
+                document.getElementById('answerBtn').style.display = 'none';
+                document.getElementById('endCallBtn').style.display = 'flex';
+            }
+            
+            // Send notification to peer
+            sendWebSocketMessage({
+                type: 'call_answered',
+                call_id: callId
+            });
+            
+            // Show success toast
+            showToast('Call connected!');
+            
+            // Update connection status
+            updateConnectionStatus();
+        }
+        
+        function handleCallEnded() {
+            console.log('Call ended by remote peer');
+            
+            // Show notification
+            showToast('Call ended by other user');
+            
+            // End call locally
+            setTimeout(endCall, 1000);
+        }
+        
+        async function answerCall() {
+            console.log('Answering incoming call...');
+            
+            try {
+                // Get local media first
+                await startLocalMedia();
+                
+                // Create peer connection
+                createPeerConnection();
+                
+                // The offer should already be handled via WebSocket
+                // Just update UI
+                document.getElementById('callStatus').textContent = 'Answering...';
+                
+            } catch (error) {
+                console.error('Error answering call:', error);
+                showToast('Error answering call');
+            }
+        }
+        
+        async function endCall() {
+            console.log('Ending call...');
+            
+            // Stop ringing sound
+            stopRingingSound();
+            
+            // Stop timer
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+            }
+            
+            // Close WebRTC connection
+            if (peerConnection) {
+                try {
+                    peerConnection.close();
+                } catch (error) {
+                    console.log('Error closing peer connection:', error);
+                }
+                peerConnection = null;
+            }
+            
+            // Stop local media
+            if (localStream) {
+                localStream.getTracks().forEach(track => {
+                    try {
+                        track.stop();
+                    } catch (error) {
+                        console.log('Error stopping track:', error);
+                    }
+                });
+                localStream = null;
+            }
+            
+            // Close WebSocket
+            if (webSocket) {
+                try {
+                    sendWebSocketMessage({
+                        type: 'call_ended',
+                        call_id: callId
+                    });
+                    
+                    setTimeout(() => {
+                        if (webSocket && webSocket.readyState === WebSocket.OPEN) {
+                            webSocket.close();
+                        }
+                    }, 1000);
+                } catch (error) {
+                    console.log('Error closing WebSocket:', error);
+                }
+            }
+            
+            // Update UI
+            document.getElementById('callStatus').textContent = 'Call ended';
+            document.getElementById('ringingIndicator').style.display = 'none';
+            
+            // Show call ended message
+            showToast('Call ended');
+            
+            // Return to messages after 2 seconds
+            setTimeout(() => {
+                if (window.opener) {
+                    window.close();
+                } else {
+                    window.location.href = '/shoutouts/messages/';
+                }
+            }, 2000);
+        }
+        
+        function endCallAndReturn() {
+            if (confirm('End call and return to messages?')) {
+                endCall();
+            }
+        }
+
+        // ========== UI CONTROLS ==========
+        function toggleMute() {
+            if (localStream) {
+                const audioTracks = localStream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    const audioTrack = audioTracks[0];
+                    isMuted = !audioTrack.enabled;
+                    audioTrack.enabled = !isMuted;
+                    
+                    const muteBtn = document.getElementById('muteBtn');
+                    muteBtn.classList.toggle('btn-active', isMuted);
+                    muteBtn.title = isMuted ? 'Unmute' : 'Mute';
+                    muteBtn.innerHTML = isMuted ? '🎤' : '🎤';
+                    
+                    showToast(isMuted ? 'Microphone muted' : 'Microphone unmuted');
+                }
+            }
+        }
+        
+        function toggleVideo() {
+            if (localStream && callType === 'video') {
+                const videoTracks = localStream.getVideoTracks();
+                if (videoTracks.length > 0) {
+                    const videoTrack = videoTracks[0];
+                    isVideoOn = !videoTrack.enabled;
+                    videoTrack.enabled = isVideoOn;
+                    
+                    const videoBtn = document.getElementById('videoToggleBtn');
+                    videoBtn.classList.toggle('btn-active', !isVideoOn);
+                    videoBtn.title = isVideoOn ? 'Turn off camera' : 'Turn on camera';
+                    videoBtn.innerHTML = isVideoOn ? '📷' : '📹';
+                    
+                    // Show/hide local video
+                    const localVideo = document.getElementById('localVideo');
+                    if (localVideo) {
+                        localVideo.style.opacity = isVideoOn ? '1' : '0.3';
+                    }
+                    
+                    showToast(isVideoOn ? 'Camera on' : 'Camera off');
+                }
+            }
+        }
+        
+        function toggleSpeaker() {
+            isSpeakerOn = !isSpeakerOn;
+            
+            const speakerBtn = document.getElementById('speakerBtn');
+            speakerBtn.classList.toggle('btn-active', isSpeakerOn);
+            speakerBtn.title = isSpeakerOn ? 'Turn off speaker' : 'Turn on speaker';
+            
+            // For mobile, this would use the AudioContext
+            // For now, just show a toast
+            showToast(isSpeakerOn ? 'Speaker on' : 'Speaker off');
+        }
+
+        // ========== UTILITY FUNCTIONS ==========
+        function startCallTimer() {
+            callStartTime = new Date();
+            
+            callTimerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = Math.floor((now - callStartTime) / 1000);
+                
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                
+                document.getElementById('callTimer').textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                    
+            }, 1000);
+        }
+        
+        function updateBatteryStatus() {
+            if ('getBattery' in navigator) {
+                navigator.getBattery().then(battery => {
+                    const updateBattery = () => {
+                        const percent = Math.floor(battery.level * 100);
+                        document.getElementById('batteryStatus').innerHTML = 
+                            `<span>🔋</span> <span>${percent}%</span>`;
+                    };
+                    
+                    updateBattery();
+                    battery.addEventListener('levelchange', updateBattery);
+                });
+            }
+        }
+        
+        function updateConnectionStatus() {
+            if (peerConnection) {
+                const state = peerConnection.iceConnectionState;
+                let status = 'Connecting';
+                let quality = 'Poor';
+                
+                if (state === 'connected' || state === 'completed') {
+                    status = 'Connected';
+                    quality = 'Excellent';
+                } else if (state === 'checking') {
+                    status = 'Connecting';
+                    quality = 'Good';
+                } else if (state === 'disconnected') {
+                    status = 'Weak';
+                    quality = 'Poor';
+                }
+                
+                document.getElementById('connectionStatus').innerHTML = 
+                    `<span>📶</span> <span>${status}</span>`;
+                    
+                document.getElementById('callQuality').innerHTML = 
+                    `<span>📡</span> <span>${quality}</span>`;
+            }
+        }
+        
+        function monitorCallStatus() {
+            // Poll for call status updates from server
+            const pollInterval = setInterval(async () => {
+                if (!document.getElementById('callContainer')) {
+                    clearInterval(pollInterval);
+                    return;
+                }
+                
+                try {
+                    const response = await fetch(`/shoutouts/messages/call/status/${callId}/`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            if (data.call.status === 'ended' || data.call.status === 'rejected') {
+                                clearInterval(pollInterval);
+                                handleCallEnded();
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.log('Status check error:', error);
+                }
+            }, 10000); // Check every 10 seconds
+            
+            // Store interval for cleanup
+            window.callStatusInterval = pollInterval;
+        }
+        
+        async function updateCallStatus(status) {
+            try {
+                const formData = new FormData();
+                formData.append('status', status);
+                
+                await fetch(`/shoutouts/messages/call/update/${callId}/`, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                });
+            } catch (error) {
+                console.error('Error updating call status:', error);
+            }
+        }
+        
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // ========== RINGING SOUND ==========
+        function playRingingSound() {
+            console.log('Playing ringing sound...');
+            
+            try {
+                // Use Web Audio API for better control
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800; // Hz
+                oscillator.type = 'sine';
+                
+                // Create ring pattern (ring-ring-pause like a phone)
+                const now = audioContext.currentTime;
+                
+                // First ring (400ms)
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.3, now + 0.05);
+                gainNode.gain.linearRampToValueAtTime(0, now + 0.4);
+                
+                // Second ring (400ms) after 200ms pause
+                gainNode.gain.setValueAtTime(0, now + 0.6);
+                gainNode.gain.linearRampToValueAtTime(0.3, now + 0.65);
+                gainNode.gain.linearRampToValueAtTime(0, now + 1.0);
+                
+                // Third ring (400ms) after 200ms pause
+                gainNode.gain.setValueAtTime(0, now + 1.2);
+                gainNode.gain.linearRampToValueAtTime(0.3, now + 1.25);
+                gainNode.gain.linearRampToValueAtTime(0, now + 1.6);
+                
+                oscillator.start(now);
+                oscillator.stop(now + 4.0); // Total 4 seconds
+                
+                console.log('Ringing sound started');
+                
+                // Schedule next ring if still ringing
+                setTimeout(() => {
+                    if (document.getElementById('ringingIndicator').style.display !== 'none') {
+                        console.log('Playing next ring...');
+                        playRingingSound();
+                    }
+                }, 4000); // Wait 4 seconds before next ring
+                
+                // Store audio context for cleanup
+                window.ringingAudioContext = audioContext;
+                
+            } catch (error) {
+                console.error('Error playing ringing sound with Web Audio API:', error);
+                
+                // Fallback: Use HTML5 audio element
+                try {
+                    const audio = new Audio();
+                    
+                    // Create a simple beep sound using data URL
+                    // This is a simple 800Hz sine wave for 400ms
+                    const sampleRate = 44100;
+                    const duration = 0.4; // seconds
+                    const numSamples = duration * sampleRate;
+                    const frequency = 800; // Hz
+                    
+                    // Create audio buffer
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const buffer = audioContext.createBuffer(1, numSamples, sampleRate);
+                    const data = buffer.getChannelData(0);
+                    
+                    // Fill buffer with sine wave
+                    for (let i = 0; i < numSamples; i++) {
+                        data[i] = Math.sin(2 * Math.PI * frequency * i / sampleRate) * 0.3;
+                    }
+                    
+                    // Create source and play
+                    const source = audioContext.createBufferSource();
+                    source.buffer = buffer;
+                    source.connect(audioContext.destination);
+                    source.start();
+                    
+                    // Schedule next beep
+                    source.onended = () => {
+                        if (document.getElementById('ringingIndicator').style.display !== 'none') {
+                            setTimeout(() => {
+                                playRingingSound();
+                            }, 600); // Wait 600ms between beeps
+                        }
+                    };
+                    
+                } catch (fallbackError) {
+                    console.error('Fallback ringing sound also failed:', fallbackError);
+                }
+            }
+        }
+        
+        function stopRingingSound() {
+            console.log('Stopping ringing sound...');
+            
+            document.getElementById('ringingIndicator').style.display = 'none';
+            
+            // Close Web Audio API context if exists
+            if (window.ringingAudioContext) {
+                try {
+                    window.ringingAudioContext.close();
+                } catch (error) {
+                    console.log('Error closing audio context:', error);
+                }
+                window.ringingAudioContext = null;
+            }
+        }
+
+        // ========== TOAST NOTIFICATIONS ==========
+        function showToast(message) {
+            // Remove existing toast
+            const existingToast = document.querySelector('.call-toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'call-toast';
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 120px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0, 0, 0, 0.8);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 25px;
+                z-index: 10000;
+                font-size: 14px;
+                font-weight: 500;
+                animation: toastFadeInOut 3s ease;
+                white-space: nowrap;
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.animation = 'toastFadeOut 0.3s ease';
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }
+            }, 3000);
+            
+            // Add animation styles if not present
+            if (!document.querySelector('#toast-animations')) {
+                const style = document.createElement('style');
+                style.id = 'toast-animations';
+                style.textContent = `
+                    @keyframes toastFadeInOut {
+                        0% {
+                            opacity: 0;
+                            transform: translateX(-50%) translateY(20px);
+                        }
+                        15% {
+                            opacity: 1;
+                            transform: translateX(-50%) translateY(0);
+                        }
+                        85% {
+                            opacity: 1;
+                            transform: translateX(-50%) translateY(0);
+                        }
+                        100% {
+                            opacity: 0;
+                            transform: translateX(-50%) translateY(-20px);
+                        }
+                    }
+                    
+                    @keyframes toastFadeOut {
+                        from {
+                            opacity: 1;
+                            transform: translateX(-50%) translateY(0);
+                        }
+                        to {
+                            opacity: 0;
+                            transform: translateX(-50%) translateY(-20px);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // ========== ERROR HANDLING ==========
+        window.addEventListener('error', function(event) {
+            console.error('Global error:', event.error);
+            showToast('An error occurred. Please try again.');
+        });
+        
+        window.addEventListener('unhandledrejection', function(event) {
+            console.error('Unhandled promise rejection:', event.reason);
+            showToast('An error occurred. Please try again.');
+        });
+        
+        window.addEventListener('beforeunload', function(event) {
+            // End call if page is being closed
+            if (peerConnection || localStream) {
+                console.log('Page closing, ending call...');
+                endCall();
+            }
+            
+            // Clear intervals
+            if (callTimerInterval) {
+                clearInterval(callTimerInterval);
+            }
+            if (window.callStatusInterval) {
+                clearInterval(window.callStatusInterval);
+            }
+        });
+        
+        // Handle page visibility change
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                console.log('Page hidden');
+            } else {
+                console.log('Page visible again');
+            }
+        });
+    </script>
+</body>
+</html>

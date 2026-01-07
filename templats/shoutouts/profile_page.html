@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BragBoard - My Profile</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Reuse the same CSS from dashboard with additions */
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #c7d2fe;
+            --secondary: #f8fafc;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --light: #f1f5f9;
+            --gray: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            gap: 0;
+        }
+
+        /* Sidebar (Same as Dashboard) */
+        .sidebar {
+            background: white;
+            box-shadow: var(--shadow-lg);
+            padding: 2rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+
+        .logo-text h2 {
+            font-size: 1.5rem;
+            color: var(--dark);
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .user-profile-sidebar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--light) 0%, #e2e8f0 100%);
+            border-radius: var(--radius);
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .user-profile-sidebar:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+        }
+
+        .user-info p {
+            font-size: 0.875rem;
+            color: var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: linear-gradient(135deg, var(--accent), #0da271);
+            color: white;
+            padding: 0.25rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .nav-menu {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            color: var(--gray);
+            text-decoration: none;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+            color: var(--primary);
+            transform: translateX(8px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: white;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .nav-icon {
+            font-size: 1.25rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 3rem;
+            overflow-y: auto;
+            background: rgba(248, 250, 252, 0.8);
+        }
+
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--dark);
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-title p {
+            color: var(--gray);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            letter-spacing: 0.3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--dark);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: var(--light);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Profile Overview */
+        .profile-overview {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Profile Card */
+        .profile-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            text-align: center;
+            position: sticky;
+            top: 2rem;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            border: 5px solid white;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .avatar-upload:hover {
+            transform: scale(1.1);
+            background: var(--primary-dark);
+        }
+
+        .profile-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .profile-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .profile-bio {
+            color: var(--gray);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .profile-details {
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(99, 102, 241, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .detail-content h4 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .detail-content p {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(99, 102, 241, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Score Card */
+        .score-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .score-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .score-label {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Skills Section */
+        .skills-section {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .skill-tag {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--primary-dark);
+            font-weight: 500;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Achievements */
+        .achievements-section {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .achievement-card {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(99, 102, 241, 0.02));
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: var(--transition);
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .achievement-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--warning), #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .achievement-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .achievement-desc {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Recent Activity */
+        .activity-section {
+            margin-top: 2rem;
+        }
+
+        .activity-list {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--light);
+            transition: var(--transition);
+        }
+
+        .activity-item:hover {
+            background: rgba(99, 102, 241, 0.02);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.05));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+        }
+
+        .empty-state h4 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        /* Modal for Avatar Upload */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 400px;
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--light);
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .profile-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-card {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                height: auto;
+                position: relative;
+                padding: 1.5rem;
+            }
+            
+            .main-content {
+                padding: 1.5rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .achievements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .modal-content {
+                margin: 1rem;
+            }
+            
+            .profile-avatar {
+                width: 120px;
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Avatar Upload Modal -->
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Profile Picture</h3>
+                <button class="modal-close" id="closeAvatarModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="avatarForm" enctype="multipart/form-data">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <div class="profile-avatar" style="width: 120px; height: 120px; margin: 0 auto;">
+                            {% if user.profile_image %}
+                                <img id="avatarPreview" src="{{ user.profile_image.url }}" alt="Profile">
+                            {% else %}
+                                <div id="avatarPreview" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; font-weight: bold;">
+                                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <input type="file" id="profileImageInput" name="profile_image" accept="image/*" style="display: none;">
+                        <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('profileImageInput').click()">
+                            <i class="fas fa-upload"></i>
+                            Choose Image
+                        </button>
+                        <p style="text-align: center; margin-top: 0.5rem; color: var(--gray); font-size: 0.875rem;">
+                            JPG, PNG or GIF • Max 5MB
+                        </p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelAvatarUpdate">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveAvatarUpdate">
+                    <i class="fas fa-save"></i>
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Layout -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">B</div>
+                <div class="logo-text">
+                    <h2>BragBoard</h2>
+                    <span>Employee Recognition</span>
+                </div>
+            </div>
+
+            <div class="user-profile-sidebar" onclick="window.location.href='{% url 'profile_page' %}'">
+                <div class="avatar">
+                    {% if user.profile_image %}
+                        <img src="{{ user.profile_image.url }}" alt="{{ user.get_full_name }}">
+                    {% else %}
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    <h4>{{ user.get_full_name|default:user.email }}</h4>
+                    <p>
+                        <i class="fas fa-building"></i>
+                        {{ user.department }}
+                        <span class="badge">{{ user.role|title }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{% url 'dashboard' %}" class="nav-link">
+                            <i class="fas fa-home nav-icon"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'profile_page' %}" class="nav-link active">
+                            <i class="fas fa-user nav-icon"></i>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'user_activity' %}" class="nav-link">
+                            <i class="fas fa-history nav-icon"></i>
+                            <span>Activity</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-bullhorn nav-icon"></i>
+                            <span>Shout-Outs</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-trophy nav-icon"></i>
+                            <span>Leaderboard</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{% url 'edit_profile' %}" class="nav-link">
+                            <i class="fas fa-edit nav-icon"></i>
+                            <span>Edit Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-cog nav-icon"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'logout' %}" class="nav-link">
+                            <i class="fas fa-sign-out-alt nav-icon"></i>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Profile Header -->
+            <header class="profile-header">
+                <div class="header-title">
+                    <h1>My Profile</h1>
+                    <p>Manage your profile and view your recognition journey</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="window.location.href='{% url 'user_activity' %}'">
+                        <i class="fas fa-history"></i>
+                        View Activity
+                    </button>
+                    <button class="btn btn-primary" onclick="window.location.href='{% url 'edit_profile' %}'">
+                        <i class="fas fa-edit"></i>
+                        Edit Profile
+                    </button>
+                </div>
+            </header>
+
+            <!-- Profile Overview -->
+            <div class="profile-overview">
+                <!-- Left Column: Profile Card -->
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        {% if user.profile_image %}
+                            <img id="currentAvatar" src="{{ user.profile_image.url }}" alt="{{ user.get_full_name }}">
+                        {% else %}
+                            <div id="currentAvatar" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold;">
+                                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                            </div>
+                        {% endif %}
+                        <div class="avatar-upload" onclick="openAvatarModal()">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                    
+                    <h2 class="profile-name">{{ user.get_full_name|default:user.email }}</h2>
+                    
+                    {% if user.job_title %}
+                    <div class="profile-title">
+                        <i class="fas fa-briefcase"></i>
+                        {{ user.job_title }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.bio %}
+                    <div class="profile-bio">
+                        {{ user.bio|linebreaks }}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="profile-details">
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Email</h4>
+                                <p>{{ user.email }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Department</h4>
+                                <p>{{ user.department }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-user-tag"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Role</h4>
+                                <p>{{ user.role|title }}</p>
+                            </div>
+                        </div>
+                        
+                        {% if user.phone %}
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Phone</h4>
+                                <p>{{ user.phone }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if user.location %}
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Location</h4>
+                                <p>{{ user.location }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="detail-content">
+                                <h4>Member Since</h4>
+                                <p>{{ user.joined_at|date:"F Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="width: 100%;" onclick="window.location.href='{% url 'edit_profile' %}'">
+                        <i class="fas fa-edit"></i>
+                        Edit Profile
+                    </button>
+                </div>
+
+                <!-- Right Column: Stats and Info -->
+                <div class="profile-content">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">{{ sent_count }}</div>
+                            <div class="stat-label">Shout-Outs Sent</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-value">{{ received_count }}</div>
+                            <div class="stat-label">Shout-Outs Received</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-value">{{ reaction_count }}</div>
+                            <div class="stat-label">Reactions Received</div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-value">{{ comment_count }}</div>
+                            <div class="stat-label">Comments Received</div>
+                        </div>
+                    </div>
+
+                    <!-- Appreciation Score -->
+                    <div class="score-card">
+                        <div class="score-header">
+                            <div class="score-title">Appreciation Score</div>
+                            <i class="fas fa-trophy" style="font-size: 1.5rem;"></i>
+                        </div>
+                        <div class="score-value">{{ appreciation_score }}</div>
+                        <div class="score-label">
+                            Your recognition impact score based on shout-outs, reactions, and comments
+                        </div>
+                    </div>
+
+                    <!-- Skills Section -->
+                    {% if skills_list %}
+                    <div class="skills-section">
+                        <div class="section-header">
+                            <div class="section-title">Skills & Expertise</div>
+                        </div>
+                        <div class="skills-list">
+                            {% for skill in skills_list %}
+                            <div class="skill-tag">{{ skill }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Achievements -->
+                    {% if achievements %}
+                    <div class="achievements-section">
+                        <div class="section-header">
+                            <div class="section-title">Achievements</div>
+                        </div>
+                        <div class="achievements-grid">
+                            {% for achievement in achievements %}
+                            <div class="achievement-card">
+                                <div class="achievement-icon">
+                                    <i class="fas {{ achievement.icon }}"></i>
+                                </div>
+                                <div class="achievement-title">{{ achievement.title }}</div>
+                                <div class="achievement-desc">{{ achievement.description }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Activity -->
+                    <div class="activity-section">
+                        <div class="section-header">
+                            <div class="section-title">Recent Activity</div>
+                            <a href="{% url 'user_activity' %}" style="color: var(--primary); text-decoration: none; font-size: 0.9rem;">
+                                View All <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="activity-list">
+                            {% for shoutout in recent_shoutouts %}
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    {% if shoutout.sender == user %}
+                                    <i class="fas fa-paper-plane"></i>
+                                    {% else %}
+                                    <i class="fas fa-envelope-open"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text">
+                                        {% if shoutout.sender == user %}
+                                        You shouted to 
+                                        {% for recipient in shoutout.recipients.all|slice:":2" %}
+                                            {{ recipient.first_name }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                        {% if shoutout.recipients.count > 2 %} and {{ shoutout.recipients.count|add:"-2" }} more{% endif %}
+                                        {% else %}
+                                        {{ shoutout.sender.first_name }} shouted to you
+                                        {% endif %}
+                                    </div>
+                                    <div class="activity-time">
+                                        <i class="far fa-clock"></i>
+                                        {{ shoutout.created_at|timesince }} ago
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="empty-state">
+                                <i class="fas fa-history"></i>
+                                <h4>No Recent Activity</h4>
+                                <p>Your activity will appear here</p>
+                            </div>
+                            {% endfor %}
+                            
+                            {% for reaction in recent_reactions %}
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class="fas fa-heart" style="color: var(--danger);"></i>
+                                </div>
+                                <div class="activity-content">
+                                    <div class="activity-text">
+                                        You {{ reaction.reaction_type }}d a shout-out by {{ reaction.shoutout.sender.first_name }}
+                                    </div>
+                                    <div class="activity-time">
+                                        <i class="far fa-clock"></i>
+                                        {{ reaction.created_at|timesince }} ago
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // DOM Elements
+        const avatarModal = document.getElementById('avatarModal');
+        const closeAvatarModalBtn = document.getElementById('closeAvatarModal');
+        const cancelAvatarUpdateBtn = document.getElementById('cancelAvatarUpdate');
+        const saveAvatarUpdateBtn = document.getElementById('saveAvatarUpdate');
+        const profileImageInput = document.getElementById('profileImageInput');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarForm = document.getElementById('avatarForm');
+
+        // Open avatar modal
+        function openAvatarModal() {
+            avatarModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close avatar modal
+        function closeAvatarModal() {
+            avatarModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            // Reset form
+            avatarForm.reset();
+            // Reset preview to current avatar
+            const currentAvatar = document.getElementById('currentAvatar');
+            if (currentAvatar.tagName === 'IMG') {
+                avatarPreview.src = currentAvatar.src;
+            }
+        }
+
+        // Preview image when selected
+        profileImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Update preview
+                    if (avatarPreview.tagName === 'IMG') {
+                        avatarPreview.src = e.target.result;
+                    } else {
+                        // Replace div with img
+                        const img = document.createElement('img');
+                        img.id = 'avatarPreview';
+                        img.src = e.target.result;
+                        img.alt = 'Profile Preview';
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'cover';
+                        avatarPreview.parentNode.replaceChild(img, avatarPreview);
+                    }
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Save avatar update
+        saveAvatarUpdateBtn.addEventListener('click', async function() {
+            const formData = new FormData(avatarForm);
+            
+            if (!formData.get('profile_image')) {
+                alert('Please select an image to upload');
+                return;
+            }
+            
+            saveAvatarUpdateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+            saveAvatarUpdateBtn.disabled = true;
+            
+            try {
+                const response = await fetch('{% url "update_profile_picture" %}', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': getCSRFToken(),
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update current avatar
+                    const currentAvatar = document.getElementById('currentAvatar');
+                    if (currentAvatar.tagName === 'IMG') {
+                        currentAvatar.src = data.image_url + '?t=' + new Date().getTime();
+                    } else {
+                        // Replace div with img
+                        const img = document.createElement('img');
+                        img.id = 'currentAvatar';
+                        img.src = data.image_url + '?t=' + new Date().getTime();
+                        img.alt = 'Profile';
+                        img.style.width = '100%';
+                        img.style.height = '100%';
+                        img.style.objectFit = 'cover';
+                        currentAvatar.parentNode.replaceChild(img, currentAvatar);
+                    }
+                    
+                    alert('Profile picture updated successfully!');
+                    closeAvatarModal();
+                    
+                    // Update sidebar avatar if exists
+                    const sidebarAvatar = document.querySelector('.user-profile-sidebar .avatar img');
+                    if (sidebarAvatar) {
+                        sidebarAvatar.src = data.image_url + '?t=' + new Date().getTime();
+                    }
+                } else {
+                    alert(data.error || 'Failed to update profile picture');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Network error. Please try again.');
+            } finally {
+                saveAvatarUpdateBtn.innerHTML = '<i class="fas fa-save"></i> Save Changes';
+                saveAvatarUpdateBtn.disabled = false;
+            }
+        });
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Avatar modal events
+            closeAvatarModalBtn.addEventListener('click', closeAvatarModal);
+            cancelAvatarUpdateBtn.addEventListener('click', closeAvatarModal);
+            
+            // Close modal on outside click
+            avatarModal.addEventListener('click', function(e) {
+                if (e.target === avatarModal) {
+                    closeAvatarModal();
+                }
+            });
+            
+            // Close modal on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && avatarModal.classList.contains('active')) {
+                    closeAvatarModal();
+                }
+            });
+        });
+
+        // CSRF Token function
+        function getCSRFToken() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            return csrfToken ? csrfToken.value : '';
+        }
+    </script>
+</body>
+</html>

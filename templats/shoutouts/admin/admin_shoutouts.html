@@ -1,0 +1,507 @@
+<!-- templates/admin_shoutouts.html - COMPLETE FIXED VERSION -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoutouts Management - BragBoard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_users' %}" class="hover:text-blue-200">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="{% url 'admin_shoutouts' %}" class="font-bold hover:text-blue-200">
+                    <i class="fas fa-bullhorn"></i> Shoutouts
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{% url 'admin_analytics' %}" class="hover:text-blue-200">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{% url 'admin_moderation' %}" class="hover:text-blue-200">
+                    <i class="fas fa-shield-alt"></i> Moderation
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-bullhorn mr-2"></i>Shoutouts Management
+                    </h2>
+                    <p class="text-gray-600">Monitor and manage all shoutouts in the system</p>
+                </div>
+                <a href="{% url 'admin_export_data' %}?type=shoutouts" 
+                   class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                    <i class="fas fa-download mr-2"></i>Export Shoutouts
+                </a>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Filter Shoutouts</h3>
+            <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Sender</label>
+                    <input type="text" name="sender" value="{{ sender_filter }}" 
+                           placeholder="Sender email or name"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                    <input type="text" name="department" value="{{ department_filter }}" 
+                           placeholder="Department name"
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date From</label>
+                    <input type="date" name="date_from" value="{{ date_from }}" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date To</label>
+                    <input type="date" name="date_to" value="{{ date_to }}" 
+                           class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div class="md:col-span-4 flex justify-end space-x-4">
+                    <button type="submit" 
+                            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'admin_shoutouts' %}" 
+                       class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition">
+                        <i class="fas fa-times mr-2"></i>Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Shoutouts Table -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        All Shoutouts ({{ shoutouts.paginator.count }} total)
+                    </h3>
+                    <span class="text-sm text-gray-500">
+                        Page {{ shoutouts.number }} of {{ shoutouts.paginator.num_pages }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Shoutout
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Sender & Recipients
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Stats
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Date
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for shoutout in shoutouts %}
+                        <tr class="hover:bg-gray-50" id="shoutout-row-{{ shoutout.id }}">
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900">
+                                    #{{ shoutout.id }}
+                                </div>
+                                <div class="text-sm text-gray-700 mt-1 max-w-md">
+                                    {{ shoutout.message|truncatechars:150 }}
+                                </div>
+                                {% if shoutout.image %}
+                                <div class="mt-2">
+                                    <!-- Show image preview instead of text -->
+                                    <div class="relative inline-block">
+                                        <img src="{{ shoutout.image.url }}" 
+                                             alt="Shoutout Image" 
+                                             class="w-24 h-24 object-cover rounded-lg border border-gray-300 cursor-pointer"
+                                             onclick="viewShoutoutImage('{{ shoutout.image.url }}')">
+                                        <div class="absolute top-1 right-1 bg-blue-600 text-white text-xs px-1 py-0.5 rounded">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="mb-3">
+                                    <p class="text-xs text-gray-500">From:</p>
+                                    <p class="text-sm font-medium text-gray-900">
+                                        <i class="fas fa-user mr-1 text-blue-500"></i>
+                                        {{ shoutout.sender.get_full_name|default:shoutout.sender.email }}
+                                    </p>
+                                    <p class="text-xs text-gray-500">{{ shoutout.sender.department }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">To:</p>
+                                    <div class="flex flex-wrap gap-1 mt-1">
+                                        {% for recipient_obj in shoutout.recipients.all|slice:":3" %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-green-100 text-green-800">
+                                            <i class="fas fa-user-tag mr-1"></i>
+                                            {{ recipient_obj.recipient.get_full_name|default:recipient_obj.recipient.email|truncatechars:15 }}
+                                        </span>
+                                        {% endfor %}
+                                        {% if shoutout.recipients.count > 3 %}
+                                        <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-100 text-gray-800">
+                                            +{{ shoutout.recipients.count|add:"-3" }} more
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex space-x-4">
+                                    <div class="text-center">
+                                        <p class="text-lg font-bold text-red-500">{{ shoutout.reactions.count }}</p>
+                                        <p class="text-xs text-gray-500">Reactions</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-lg font-bold text-blue-500">{{ shoutout.comments.count }}</p>
+                                        <p class="text-xs text-gray-500">Comments</p>
+                                    </div>
+                                    <div class="text-center">
+                                        <p class="text-lg font-bold text-red-600">{{ shoutout.reports.count }}</p>
+                                        <p class="text-xs text-gray-500">Reports</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">
+                                    {{ shoutout.created_at|date:"M d, Y" }}
+                                </div>
+                                <div class="text-xs text-gray-500">
+                                    {{ shoutout.created_at|date:"g:i A" }}
+                                </div>
+                                <div class="text-xs text-gray-400">
+                                    {{ shoutout.created_at|timesince }} ago
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <button onclick="viewShoutoutDetails({{ shoutout.id }})" 
+                                        class="text-blue-600 hover:text-blue-900 mr-3">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <a href="{% url 'admin_delete_content' 'shoutout' shoutout.id %}" 
+                                   class="text-red-600 hover:text-red-900"
+                                   onclick="return confirm('Are you sure you want to delete this shoutout? This action cannot be undone.')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                <i class="fas fa-bullhorn text-3xl mb-2"></i>
+                                <p>No shoutouts found matching your criteria.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            {% if shoutouts.has_other_pages %}
+            <div class="px-6 py-4 border-t border-gray-200">
+                <div class="flex justify-between">
+                    <div class="text-sm text-gray-500">
+                        Showing {{ shoutouts.start_index }} to {{ shoutouts.end_index }} of {{ shoutouts.paginator.count }} shoutouts
+                    </div>
+                    <div class="flex space-x-2">
+                        {% if shoutouts.has_previous %}
+                        <a href="?page={{ shoutouts.previous_page_number }}{% if sender_filter %}&sender={{ sender_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}"
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            <i class="fas fa-chevron-left mr-1"></i> Previous
+                        </a>
+                        {% endif %}
+                        
+                        {% for num in shoutouts.paginator.page_range %}
+                            {% if shoutouts.number == num %}
+                            <span class="px-3 py-1 bg-blue-600 text-white rounded text-sm">
+                                {{ num }}
+                            </span>
+                            {% elif num > shoutouts.number|add:'-3' and num < shoutouts.number|add:'3' %}
+                            <a href="?page={{ num }}{% if sender_filter %}&sender={{ sender_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}"
+                               class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                                {{ num }}
+                            </a>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if shoutouts.has_next %}
+                        <a href="?page={{ shoutouts.next_page_number }}{% if sender_filter %}&sender={{ sender_filter }}{% endif %}{% if department_filter %}&department={{ department_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}"
+                           class="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">
+                            Next <i class="fas fa-chevron-right ml-1"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-blue-600 mb-2">{{ shoutouts.paginator.count }}</div>
+                    <p class="text-gray-700 font-medium">Total Shoutouts</p>
+                    <p class="text-sm text-gray-500 mt-1">All time</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    {% with today=shoutouts.paginator.count|default:0 %}
+                    <div class="text-3xl font-bold text-green-600 mb-2">{{ today }}</div>
+                    {% endwith %}
+                    <p class="text-gray-700 font-medium">Filtered Results</p>
+                    <p class="text-sm text-gray-500 mt-1">Current view</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">
+                        {% if shoutouts.paginator.count > 0 %}
+                        {{ shoutouts.paginator.count|divisibleby:"20"|yesno:"20," }}
+                        {% else %}0{% endif %}
+                    </div>
+                    <p class="text-gray-700 font-medium">Per Page</p>
+                    <p class="text-sm text-gray-500 mt-1">Display limit</p>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-orange-600 mb-2">
+                        {{ shoutouts.paginator.num_pages }}
+                    </div>
+                    <p class="text-gray-700 font-medium">Total Pages</p>
+                    <p class="text-sm text-gray-500 mt-1">Navigation pages</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+            </p>
+        </div>
+    </footer>
+
+    <!-- Shoutout Detail Modal -->
+    <div id="shoutoutModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-xl bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold text-gray-800">Shoutout Details</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="shoutoutContent" class="max-h-96 overflow-y-auto">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div id="imageModal" class="hidden fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center">
+        <div class="relative max-w-4xl max-h-4xl">
+            <button onclick="closeImageModal()" class="absolute top-4 right-4 text-white text-3xl z-10">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="modalImage" src="" alt="Full size image" class="max-w-full max-h-screen">
+        </div>
+    </div>
+
+    <script>
+        // Fixed JavaScript function - Simple version without complex selectors
+        function viewShoutoutDetails(shoutoutId) {
+            // Get the row element
+            const row = document.getElementById(`shoutout-row-${shoutoutId}`);
+            if (!row) {
+                alert('Shoutout not found!');
+                return;
+            }
+            
+            // Extract data from the row
+            const cells = row.querySelectorAll('td');
+            
+            // Get message from first cell (index 0)
+            let message = cells[0].querySelector('.text-gray-700')?.textContent || '';
+            
+            // Get sender info from second cell (index 1)
+            const senderInfo = cells[1].querySelector('p.text-sm.font-medium');
+            const senderName = senderInfo?.textContent || '';
+            const senderDept = cells[1].querySelector('p.text-xs.text-gray-500')?.textContent || '';
+            
+            // Get recipients
+            const recipientSpans = cells[1].querySelectorAll('.bg-green-100');
+            let recipients = [];
+            recipientSpans.forEach(span => {
+                recipients.push(span.textContent.trim());
+            });
+            
+            // Get stats
+            const reactions = cells[2].querySelector('.text-red-500')?.textContent || '0';
+            const comments = cells[2].querySelector('.text-blue-500')?.textContent || '0';
+            const reports = cells[2].querySelector('.text-red-600')?.textContent || '0';
+            
+            // Get date
+            const dateText = cells[3].querySelector('.text-sm.text-gray-900')?.textContent || '';
+            const timeText = cells[3].querySelector('.text-xs.text-gray-500')?.textContent || '';
+            const agoText = cells[3].querySelector('.text-xs.text-gray-400')?.textContent || '';
+            
+            // Check if has image
+            const hasImage = !!cells[0].querySelector('img');
+            const imageUrl = hasImage ? cells[0].querySelector('img').src : null;
+            
+            // Build modal content
+            const modalContent = document.getElementById('shoutoutContent');
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="font-semibold text-blue-800 mb-2">Message:</p>
+                        <p class="text-gray-700 whitespace-pre-line">${message}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="font-semibold text-green-800 mb-2">Sender:</p>
+                            <p class="text-gray-700">${senderName}</p>
+                            <p class="text-sm text-gray-500">${senderDept}</p>
+                        </div>
+                        
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="font-semibold text-purple-800 mb-2">Created:</p>
+                            <p class="text-gray-700">${dateText} ${timeText}</p>
+                            <p class="text-sm text-gray-500">${agoText}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <p class="font-semibold text-yellow-800 mb-2">Recipients (${recipients.length}):</p>
+                        <div class="flex flex-wrap gap-2">
+                            ${recipients.map(recipient => `
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">
+                                    <i class="fas fa-user-tag mr-1"></i>${recipient}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-red-50 p-4 rounded-lg">
+                            <p class="font-semibold text-red-800 mb-2">Reactions:</p>
+                            <p class="text-2xl font-bold text-red-600">${reactions}</p>
+                            <p class="text-sm text-gray-500">Total reactions</p>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="font-semibold text-blue-800 mb-2">Comments:</p>
+                            <p class="text-2xl font-bold text-blue-600">${comments}</p>
+                            <p class="text-sm text-gray-500">Total comments</p>
+                        </div>
+                        
+                        <div class="bg-red-100 p-4 rounded-lg">
+                            <p class="font-semibold text-red-800 mb-2">Reports:</p>
+                            <p class="text-2xl font-bold text-red-600">${reports}</p>
+                            <p class="text-sm text-gray-500">Total reports</p>
+                        </div>
+                    </div>
+                    
+                    ${imageUrl ? `
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <p class="font-semibold text-gray-800 mb-2">Image Attachment:</p>
+                        <img src="${imageUrl}" 
+                             alt="Shoutout image" 
+                             class="max-w-full h-auto rounded-lg border border-gray-300 cursor-pointer"
+                             onclick="viewShoutoutImage('${imageUrl}')">
+                        <p class="text-sm text-gray-500 mt-2">Click image to view full size</p>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            // Show modal
+            document.getElementById('shoutoutModal').classList.remove('hidden');
+        }
+        
+        function viewShoutoutImage(imageUrl) {
+            document.getElementById('modalImage').src = imageUrl;
+            document.getElementById('imageModal').classList.remove('hidden');
+        }
+        
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('shoutoutModal').classList.add('hidden');
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('shoutoutModal');
+            const imageModal = document.getElementById('imageModal');
+            
+            if (event.target == modal) {
+                closeModal();
+            }
+            if (event.target == imageModal) {
+                closeImageModal();
+            }
+        }
+        
+        // Close modals with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+                closeImageModal();
+            }
+        });
+    </script>
+</body>
+</html>

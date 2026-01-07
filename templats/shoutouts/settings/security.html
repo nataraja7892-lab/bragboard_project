@@ -1,0 +1,99 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>🛡️ Security Settings</h2>
+    <p>Manage your account security and authentication</p>
+</div>
+
+<div class="settings-form">
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🔐</span>
+            Password
+        </div>
+        
+        <p style="margin-bottom: 20px; color: #666;">
+            Change your password regularly to keep your account secure.
+        </p>
+        
+        <a href="{% url 'change_password' %}" class="btn btn-primary">
+            <span>🔑</span>
+            Change Password
+        </a>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🔒</span>
+            Two-Factor Authentication (2FA)
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <div class="checkbox-label">
+                    {{ form.two_factor_auth }}
+                    <div>
+                        <div style="font-weight: 600;">Enable Two-Factor Authentication</div>
+                        <div style="font-size: 13px; color: #666;">
+                            Add an extra layer of security to your account
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="{{ form.session_timeout.id_for_label }}">
+                    Session Timeout
+                </label>
+                {{ form.session_timeout }}
+                <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                    Automatically log out after inactivity
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-label">
+                    {{ form.login_notifications }}
+                    <div>
+                        <div style="font-weight: 600;">Login Notifications</div>
+                        <div style="font-size: 13px; color: #666;">
+                            Get email notifications for new logins
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <span>💾</span>
+                    Save Security Settings
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📱</span>
+            Active Sessions
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <div style="font-weight: 600;">Current Session</div>
+                    <div style="font-size: 13px; color: #666;">Browser • {{ request.META.HTTP_USER_AGENT|slice:":50" }}...</div>
+                </div>
+                <div style="color: #40c057; font-weight: 600;">Active Now</div>
+            </div>
+            
+            <button type="button" class="btn btn-secondary" style="width: 100%;">
+                <span>🚫</span>
+                Log Out All Other Sessions
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

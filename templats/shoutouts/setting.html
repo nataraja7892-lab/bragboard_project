@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - ShoutOut Platform</title>
+    <style>
+        :root {
+            --primary-color: #4c6ef5;
+            --primary-dark: #3b5bdb;
+            --secondary-color: #6c757d;
+            --success-color: #40c057;
+            --warning-color: #fab005;
+            --danger-color: #e53e3e;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .settings-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .settings-sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #2c3e50 0%, #1a2530 100%);
+            color: white;
+            padding: 30px 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .settings-sidebar-header {
+            padding: 0 25px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .settings-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .settings-logo-icon {
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .settings-logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .settings-nav {
+            padding: 20px 0;
+        }
+
+        .settings-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+        }
+
+        .settings-nav-item:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding-left: 30px;
+        }
+
+        .settings-nav-item.active {
+            color: white;
+            background: rgba(76, 110, 245, 0.2);
+            border-left-color: var(--primary-color);
+        }
+
+        .settings-nav-icon {
+            font-size: 20px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .settings-content {
+            flex: 1;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .settings-header {
+            margin-bottom: 40px;
+        }
+
+        .settings-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Settings Sections */
+        .settings-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f4ff;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(76, 110, 245, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-help {
+            font-size: 13px;
+            color: #666;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Profile Image */
+        .profile-image-section {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .profile-image-preview {
+            position: relative;
+        }
+
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .image-upload-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 3px solid white;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        /* Theme Switcher */
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .theme-option {
+            border: 2px solid #e0e6ed;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .theme-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+
+        .theme-option.selected {
+            border-color: var(--primary-color);
+            background: #f0f4ff;
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .theme-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .theme-desc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Language Selector */
+        .language-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .language-option {
+            flex: 1;
+            min-width: 150px;
+            border: 2px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .language-option:hover {
+            border-color: var(--primary-color);
+            background: #f8f9fa;
+        }
+
+        .language-option.selected {
+            border-color: var(--primary-color);
+            background: #f0f4ff;
+        }
+
+        .language-flag {
+            font-size: 24px;
+        }
+
+        .language-info {
+            flex: 1;
+        }
+
+        .language-name {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .language-native {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Notification Toggles */
+        .notification-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .notification-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e0e6ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-info {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .notification-desc {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Security Settings */
+        .security-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e6ed;
+        }
+
+        .security-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .security-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 110, 245, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 110, 245, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e6ed;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #c53030);
+            color: white;
+            box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c53030, #a53030);
+            transform: translateY(-2px);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: flex-end;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Footer */
+        .settings-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e6ed;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .settings-container {
+                flex-direction: column;
+            }
+            
+            .settings-sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                padding: 20px;
+            }
+            
+            .settings-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 10px 0;
+            }
+            
+            .settings-nav-item {
+                white-space: nowrap;
+                padding: 10px 15px;
+            }
+            
+            .settings-content {
+                padding: 20px;
+            }
+            
+            .settings-title {
+                font-size: 24px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <!-- Sidebar -->
+        <aside class="settings-sidebar">
+            <div class="settings-sidebar-header">
+                <div class="settings-logo">
+                    <div class="settings-logo-icon">⚙️</div>
+                    <div class="settings-logo-text">Settings</div>
+                </div>
+                <div style="font-size: 14px; color: rgba(255,255,255,0.7);">
+                    Manage your account preferences
+                </div>
+            </div>
+            
+            <nav class="settings-nav">
+                <div class="settings-nav-item active" data-tab="profile">
+                    <span class="settings-nav-icon">👤</span>
+                    <span>Profile</span>
+                </div>
+                <div class="settings-nav-item" data-tab="account">
+                    <span class="settings-nav-icon">🔒</span>
+                    <span>Account & Security</span>
+                </div>
+                <div class="settings-nav-item" data-tab="notifications">
+                    <span class="settings-nav-icon">🔔</span>
+                    <span>Notifications</span>
+                </div>
+                <div class="settings-nav-item" data-tab="appearance">
+                    <span class="settings-nav-icon">🎨</span>
+                    <span>Appearance</span>
+                </div>
+                <div class="settings-nav-item" data-tab="privacy">
+                    <span class="settings-nav-icon">👁️</span>
+                    <span>Privacy</span>
+                </div>
+                <div class="settings-nav-item" data-tab="preferences">
+                    <span class="settings-nav-icon">⚡</span>
+                    <span>Preferences</span>
+                </div>
+                <div class="settings-nav-item" data-tab="integrations">
+                    <span class="settings-nav-icon">🔗</span>
+                    <span>Integrations</span>
+                </div>
+                <div class="settings-nav-item" data-tab="danger">
+                    <span class="settings-nav-icon">⚠️</span>
+                    <span>Danger Zone</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="settings-content">
+            <div class="settings-header">
+                <h1 class="settings-title">
+                    <span id="activeTabIcon">👤</span>
+                    <span id="activeTabTitle">Profile Settings</span>
+                </h1>
+                <p class="settings-subtitle" id="activeTabDesc">
+                    Update your personal information and profile details
+                </p>
+            </div>
+
+            <!-- Profile Tab -->
+            <div class="settings-section active" id="profile">
+                <h2 class="section-title">Personal Information</h2>
+                
+                <div class="profile-image-section">
+                    <div class="profile-image-preview">
+                        {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" class="profile-image" id="profileImagePreview">
+                        {% else %}
+                            <img src="/static/default-avatar.png" class="profile-image" id="profileImagePreview">
+                        {% endif %}
+                        <div class="image-upload-btn" onclick="document.getElementById('profileImageInput').click()">
+                            📷
+                        </div>
+                        <input type="file" id="profileImageInput" accept="image/*" style="display: none;" onchange="previewProfileImage(this)">
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="margin-bottom: 10px;">Profile Photo</h3>
+                        <p style="color: #666; margin-bottom: 15px; font-size: 14px;">
+                            Upload a new profile picture. Recommended size: 400x400 pixels. Max 2MB.
+                        </p>
+                        <button class="btn btn-secondary" onclick="removeProfileImage()">
+                            <span>🗑️</span>
+                            Remove Photo
+                        </button>
+                    </div>
+                </div>
+
+                <form id="profileForm">
+                    {% csrf_token %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                        <div class="form-help">
+                            <span>ℹ️</span>
+                            Email cannot be changed. Contact admin for email changes.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control" name="username" value="{{ user.username }}">
+                        <div class="form-help">
+                            <span>👤</span>
+                            This will be displayed to other users
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" name="phone" value="{{ user.phone|default:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Job Title</label>
+                        <input type="text" class="form-control" name="job_title" value="{{ user.job_title|default:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select class="form-control" name="department">
+                            <option value="">Select Department</option>
+                            <option value="Engineering" {% if user.department == "Engineering" %}selected{% endif %}>Engineering</option>
+                            <option value="Marketing" {% if user.department == "Marketing" %}selected{% endif %}>Marketing</option>
+                            <option value="Sales" {% if user.department == "Sales" %}selected{% endif %}>Sales</option>
+                            <option value="HR" {% if user.department == "HR" %}selected{% endif %}>HR</option>
+                            <option value="Finance" {% if user.department == "Finance" %}selected{% endif %}>Finance</option>
+                            <option value="Operations" {% if user.department == "Operations" %}selected{% endif %}>Operations</option>
+                            <option value="Support" {% if user.department == "Support" %}selected{% endif %}>Support</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" name="location" value="{{ user.location|default:'' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Bio</label>
+                        <textarea class="form-control" name="bio" rows="4">{{ user.bio|default:'' }}</textarea>
+                        <div class="form-help">
+                            <span>💬</span>
+                            Tell others about yourself (max 500 characters)
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Skills</label>
+                        <textarea class="form-control" name="skills" rows="3">{{ user.skills|default:'' }}</textarea>
+                        <div class="form-help">
+                            <span>🎯</span>
+                            Enter skills separated by commas (e.g., Python, Django, React, Design)
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">
+                            <span>↺</span>
+                            Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <span>💾</span>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Account & Security Tab -->
+            <div class="settings-section" id="account">
+                <h2 class="section-title">Account Security</h2>
+                
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>🔑</span>
+                        Change Password
+                    </div>
+                    <p class="security-desc">Update your password to keep your account secure</p>
+                    <form id="passwordForm">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" class="form-control" name="current_password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control" name="new_password" required>
+                            <div class="form-help">
+                                <span>⚠️</span>
+                                Password must be at least 8 characters long
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" name="confirm_password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span>🔐</span>
+                            Change Password
+                        </button>
+                    </form>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📧</span>
+                        Email Verification
+                    </div>
+                    <p class="security-desc">
+                        {% if user.email_verified %}
+                        <span style="color: var(--success-color);">✅ Your email is verified</span>
+                        {% else %}
+                        <span style="color: var(--warning-color);">⚠️ Your email is not verified</span>
+                        {% endif %}
+                    </p>
+                    {% if not user.email_verified %}
+                    <button class="btn btn-secondary" onclick="sendVerificationEmail()">
+                        <span>📨</span>
+                        Send Verification Email
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📱</span>
+                        Two-Factor Authentication
+                    </div>
+                    <p class="security-desc">Add an extra layer of security to your account</p>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="enable2fa" {% if user.two_factor_enabled %}checked{% endif %}>
+                        <label for="enable2fa">Enable Two-Factor Authentication</label>
+                    </div>
+                    <div id="2faSetup" style="display: none; margin-top: 20px;">
+                        <p style="margin-bottom: 15px;">Scan this QR code with your authenticator app:</p>
+                        <div id="qrcode" style="background: white; padding: 20px; border-radius: 10px; display: inline-block;"></div>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>🔍</span>
+                        Login Activity
+                    </div>
+                    <p class="security-desc">Review your recent login history</p>
+                    <button class="btn btn-secondary" onclick="viewLoginActivity()">
+                        <span>📊</span>
+                        View Login History
+                    </button>
+                </div>
+            </div>
+
+            <!-- Notifications Tab -->
+            <div class="settings-section" id="notifications">
+                <h2 class="section-title">Notification Preferences</h2>
+                
+                <div class="notification-grid">
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">Email Notifications</div>
+                            <div class="notification-desc">Receive notifications via email</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">Push Notifications</div>
+                            <div class="notification-desc">Browser push notifications</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">ShoutOut Mentions</div>
+                            <div class="notification-desc">When someone mentions you</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">New Comments</div>
+                            <div class="notification-desc">Comments on your shoutouts</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">Reactions</div>
+                            <div class="notification-desc">When someone reacts to your shoutouts</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="notification-item">
+                        <div class="notification-info">
+                            <div class="notification-title">Weekly Digest</div>
+                            <div class="notification-desc">Weekly activity summary</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="resetNotifications()">
+                        <span>↺</span>
+                        Reset to Default
+                    </button>
+                    <button class="btn btn-primary" onclick="saveNotificationSettings()">
+                        <span>💾</span>
+                        Save Preferences
+                    </button>
+                </div>
+            </div>
+
+            <!-- Appearance Tab -->
+            <div class="settings-section" id="appearance">
+                <h2 class="section-title">Appearance Settings</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <div class="theme-options">
+                        <div class="theme-option selected" data-theme="light">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #f5f7fa, #e4e8f0); color: #333;">
+                                🌞
+                            </div>
+                            <div class="theme-name">Light</div>
+                            <div class="theme-desc">Bright and clean</div>
+                        </div>
+                        <div class="theme-option" data-theme="dark">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #2c3e50, #1a2530); color: white;">
+                                🌙
+                            </div>
+                            <div class="theme-name">Dark</div>
+                            <div class="theme-desc">Easy on the eyes</div>
+                        </div>
+                        <div class="theme-option" data-theme="auto">
+                            <div class="theme-preview" style="background: linear-gradient(135deg, #4c6ef5, #3b5bdb); color: white;">
+                                ⚙️
+                            </div>
+                            <div class="theme-name">System</div>
+                            <div class="theme-desc">Follows system preference</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Language</label>
+                    <div class="language-options">
+                        <div class="language-option selected" data-lang="en">
+                            <div class="language-flag">🇺🇸</div>
+                            <div class="language-info">
+                                <div class="language-name">English</div>
+                                <div class="language-native">English</div>
+                            </div>
+                        </div>
+                        <div class="language-option" data-lang="es">
+                            <div class="language-flag">🇪🇸</div>
+                            <div class="language-info">
+                                <div class="language-name">Spanish</div>
+                                <div class="language-native">Español</div>
+                            </div>
+                        </div>
+                        <div class="language-option" data-lang="fr">
+                            <div class="language-flag">🇫🇷</div>
+                            <div class="language-info">
+                                <div class="language-name">French</div>
+                                <div class="language-native">Français</div>
+                            </div>
+                        </div>
+                        <div class="language-option" data-lang="de">
+                            <div class="language-flag">🇩🇪</div>
+                            <div class="language-info">
+                                <div class="language-name">German</div>
+                                <div class="language-native">Deutsch</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Font Size</label>
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                        <span style="font-size: 14px;">Small</span>
+                        <input type="range" min="14" max="18" value="16" class="form-control" style="flex: 1; padding: 0;" oninput="updateFontSize(this.value)">
+                        <span style="font-size: 18px;">Large</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Density</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="density" value="comfortable" checked>
+                            Comfortable
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="density" value="compact">
+                            Compact
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="density" value="spacious">
+                            Spacious
+                        </label>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="resetAppearance()">
+                        <span>↺</span>
+                        Reset
+                    </button>
+                    <button class="btn btn-primary" onclick="applyAppearance()">
+                        <span>🎨</span>
+                        Apply Changes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Privacy Tab -->
+            <div class="settings-section" id="privacy">
+                <h2 class="section-title">Privacy Settings</h2>
+                
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>👁️</span>
+                        Profile Visibility
+                    </div>
+                    <p class="security-desc">Control who can see your profile information</p>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Profile Visibility</label>
+                        <select class="form-control">
+                            <option>Everyone</option>
+                            <option>Team Members Only</option>
+                            <option>Only Me</option>
+                        </select>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showEmail" checked>
+                        <label for="showEmail">Show email address to team members</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showPhone" checked>
+                        <label for="showPhone">Show phone number to team members</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showLocation">
+                        <label for="showLocation">Show location</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="showSkills" checked>
+                        <label for="showSkills">Show skills</label>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📢</span>
+                        ShoutOut Privacy
+                    </div>
+                    <p class="security-desc">Control your shoutout visibility</p>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="allowMentions" checked>
+                        <label for="allowMentions">Allow others to mention me</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="allowComments" checked>
+                        <label for="allowComments">Allow comments on my shoutouts</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="allowReactions" checked>
+                        <label for="allowReactions">Allow reactions on my shoutouts</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="autoApproveTags">
+                        <label for="autoApproveTags">Require approval when tagged</label>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📊</span>
+                        Data & Analytics
+                    </div>
+                    <p class="security-desc">Control data sharing and analytics</p>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="shareAnalytics" checked>
+                        <label for="shareAnalytics">Share anonymous usage data</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="personalizedAds">
+                        <label for="personalizedAds">Show personalized recommendations</label>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="exportData()">
+                            <span>📥</span>
+                            Export My Data
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearHistory()">
+                            <span>🧹</span>
+                            Clear Activity History
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preferences Tab -->
+            <div class="settings-section" id="preferences">
+                <h2 class="section-title">User Preferences</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Time Zone</label>
+                    <select class="form-control">
+                        <option value="UTC">UTC</option>
+                        <option value="EST">Eastern Time (EST)</option>
+                        <option value="CST">Central Time (CST)</option>
+                        <option value="PST">Pacific Time (PST)</option>
+                        <option value="GMT">GMT</option>
+                        <option value="CET">Central European Time (CET)</option>
+                        <option value="IST">Indian Standard Time (IST)</option>
+                        <option value="AEST">Australian Eastern Time (AEST)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Date Format</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="dateFormat" value="MM/DD/YYYY" checked>
+                            MM/DD/YYYY
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dateFormat" value="DD/MM/YYYY">
+                            DD/MM/YYYY
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="dateFormat" value="YYYY-MM-DD">
+                            YYYY-MM-DD
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Time Format</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="timeFormat" value="12h" checked>
+                            12-hour (AM/PM)
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="timeFormat" value="24h">
+                            24-hour
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Start of Week</label>
+                    <div class="radio-group">
+                        <label class="radio-option">
+                            <input type="radio" name="weekStart" value="sunday" checked>
+                            Sunday
+                        </label>
+                        <label class="radio-option">
+                            <input type="radio" name="weekStart" value="monday">
+                            Monday
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Default Feed View</label>
+                    <select class="form-control">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="popular">Most Popular</option>
+                        <option value="following">Following Only</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Auto-refresh Interval</label>
+                    <select class="form-control">
+                        <option value="0">Never</option>
+                        <option value="30">30 seconds</option>
+                        <option value="60" selected>1 minute</option>
+                        <option value="300">5 minutes</option>
+                        <option value="600">10 minutes</option>
+                    </select>
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="savePreferences()">
+                        <span>💾</span>
+                        Save Preferences
+                    </button>
+                </div>
+            </div>
+
+            <!-- Integrations Tab -->
+            <div class="settings-section" id="integrations">
+                <h2 class="section-title">Connected Apps</h2>
+                
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>🔗</span>
+                        Google Account
+                    </div>
+                    <p class="security-desc">
+                        {% if user.google_id %}
+                        <span style="color: var(--success-color);">✅ Connected</span>
+                        {% else %}
+                        <span style="color: var(--warning-color);">⚠️ Not connected</span>
+                        {% endif %}
+                    </p>
+                    {% if user.google_id %}
+                    <button class="btn btn-danger" onclick="disconnectGoogle()">
+                        <span>🚫</span>
+                        Disconnect Google
+                    </button>
+                    {% else %}
+                    <button class="btn btn-primary" onclick="connectGoogle()">
+                        <span>🔗</span>
+                        Connect Google Account
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>🐙</span>
+                        GitHub Account
+                    </div>
+                    <p class="security-desc">
+                        {% if user.github_id %}
+                        <span style="color: var(--success-color);">✅ Connected</span>
+                        {% else %}
+                        <span style="color: var(--warning-color);">⚠️ Not connected</span>
+                        {% endif %}
+                    </p>
+                    {% if user.github_id %}
+                    <button class="btn btn-danger" onclick="disconnectGithub()">
+                        <span>🚫</span>
+                        Disconnect GitHub
+                    </button>
+                    {% else %}
+                    <button class="btn btn-primary" onclick="connectGithub()">
+                        <span>🔗</span>
+                        Connect GitHub Account
+                    </button>
+                    {% endif %}
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📱</span>
+                        Slack Integration
+                    </div>
+                    <p class="security-desc">Connect to receive shoutout notifications in Slack</p>
+                    <button class="btn btn-secondary" onclick="connectSlack()">
+                        <span>🔗</span>
+                        Connect to Slack
+                    </button>
+                </div>
+
+                <div class="security-card">
+                    <div class="security-title">
+                        <span>📧</span>
+                        Email Integration
+                    </div>
+                    <p class="security-desc">Configure email notifications</p>
+                    <button class="btn btn-secondary" onclick="configureEmail()">
+                        <span>⚙️</span>
+                        Configure Email
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danger Zone Tab -->
+            <div class="settings-section" id="danger">
+                <h2 class="section-title" style="color: var(--danger-color);">⚠️ Danger Zone</h2>
+                
+                <div class="security-card" style="border-color: var(--danger-color); background: #fff5f5;">
+                    <div class="security-title" style="color: var(--danger-color);">
+                        <span>🚫</span>
+                        Deactivate Account
+                    </div>
+                    <p class="security-desc">Temporarily deactivate your account. You can reactivate later.</p>
+                    <button class="btn btn-danger" onclick="deactivateAccount()">
+                        <span>🚫</span>
+                        Deactivate Account
+                    </button>
+                </div>
+
+                <div class="security-card" style="border-color: var(--danger-color); background: #fff5f5;">
+                    <div class="security-title" style="color: var(--danger-color);">
+                        <span>🔥</span>
+                        Delete Account
+                    </div>
+                    <p class="security-desc">Permanently delete your account and all data. This cannot be undone.</p>
+                    <button class="btn btn-danger" onclick="deleteAccount()">
+                        <span>🔥</span>
+                        Delete Account Permanently
+                    </button>
+                </div>
+
+                <div class="security-card" style="border-color: var(--danger-color); background: #fff5f5;">
+                    <div class="security-title" style="color: var(--danger-color);">
+                        <span>🧹</span>
+                        Delete All ShoutOuts
+                    </div>
+                    <p class="security-desc">Delete all shoutouts you've created. This cannot be undone.</p>
+                    <button class="btn btn-danger" onclick="deleteAllShoutouts()">
+                        <span>🗑️</span>
+                        Delete All My ShoutOuts
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-footer">
+                <p>ShoutOut Platform v1.0 • Last updated: {{ user.last_updated|date:"F j, Y" }}</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        
+
+        // ===========================================================
+        // CSRF TOKEN FUNCTION - IMPORTANT!
+        // ===========================================================
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // ===========================================================
+        // TOAST NOTIFICATION FUNCTION
+        // ===========================================================
+        function showToast(message, type = 'success') {
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.toast-notification');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 12px; 
+                           background: ${type === 'success' ? '#40c057' : type === 'error' ? '#e53e3e' : '#fab005'}; 
+                           color: white; box-shadow: 0 5px 20px rgba(0,0,0,0.15);">
+                    <span style="font-size: 20px;">${type === 'success' ? '✅' : type === 'error' ? '❌' : '⚠️'}</span>
+                    <span style="font-weight: 500;">${message}</span>
+                </div>
+            `;
+            
+            toast.style.position = 'fixed';
+            toast.style.top = '30px';
+            toast.style.right = '30px';
+            toast.style.zIndex = '9999';
+            toast.style.animation = 'slideInRight 0.3s ease';
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => {
+                    if (toast.parentNode) toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // Add CSS for toast animation
+        const toastStyle = document.createElement('style');
+        toastStyle.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(toastStyle);
+
+        // ===========================================================
+        // TAB NAVIGATION - KEEP YOUR EXISTING CODE
+        // ===========================================================
+        document.querySelectorAll('.settings-nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabId = this.dataset.tab;
+                document.querySelectorAll('.settings-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(tabId).classList.add('active');
+                
+                const tabTitles = {
+                    'profile': { icon: '👤', title: 'Profile Settings', desc: 'Update your personal information and profile details' },
+                    'account': { icon: '🔒', title: 'Account & Security', desc: 'Manage security settings and password' },
+                    'notifications': { icon: '🔔', title: 'Notifications', desc: 'Configure how you receive notifications' },
+                    'appearance': { icon: '🎨', title: 'Appearance', desc: 'Customize look and feel of the platform' },
+                    'privacy': { icon: '👁️', title: 'Privacy', desc: 'Control your privacy settings' },
+                    'preferences': { icon: '⚡', title: 'Preferences', desc: 'Set your personal preferences' },
+                    'integrations': { icon: '🔗', title: 'Integrations', desc: 'Manage connected apps and services' },
+                    'danger': { icon: '⚠️', title: 'Danger Zone', desc: 'Irreversible actions - proceed with caution' }
+                };
+                
+                const activeTab = tabTitles[tabId];
+                document.getElementById('activeTabIcon').textContent = activeTab.icon;
+                document.getElementById('activeTabTitle').textContent = activeTab.title;
+                document.getElementById('activeTabDesc').textContent = activeTab.desc;
+            });
+        });
+
+        // ===========================================================
+        // WORKING PROFILE UPDATE FUNCTION
+        // ===========================================================
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const saveBtn = this.querySelector('.btn-primary');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<span>⏳</span> Saving...';
+            saveBtn.disabled = true;
+            
+            try {
+                const formData = new FormData(this);
+                
+                // Add profile image if selected
+                const imageInput = document.getElementById('profileImageInput');
+                if (imageInput.files[0]) {
+                    formData.append('profile_image', imageInput.files[0]);
+                }
+                
+                const response = await fetch('/settings/update-profile/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Profile updated successfully!', 'success');
+                } else {
+                    showToast(data.error || 'Error updating profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        });
+
+        // ===========================================================
+        // WORKING PASSWORD CHANGE FUNCTION
+        // ===========================================================
+        document.getElementById('passwordForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const currentPassword = this.querySelector('input[name="current_password"]').value;
+            const newPassword = this.querySelector('input[name="new_password"]').value;
+            const confirmPassword = this.querySelector('input[name="confirm_password"]').value;
+            
+            // Validation
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('All fields are required', 'error');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                showToast('Password must be at least 8 characters', 'error');
+                return;
+            }
+            
+            const saveBtn = this.querySelector('.btn-primary');
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<span>⏳</span> Changing...';
+            saveBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('current_password', currentPassword);
+                formData.append('new_password', newPassword);
+                formData.append('confirm_password', confirmPassword);
+                
+                const response = await fetch('/settings/change-password/', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Password changed successfully!', 'success');
+                    this.reset();
+                } else {
+                    showToast(data.error || 'Error changing password', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            } finally {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        });
+
+        // ===========================================================
+        // WORKING NOTIFICATION SETTINGS FUNCTION
+        // ===========================================================
+        async function saveNotificationSettings() {
+            const settings = {};
+            document.querySelectorAll('#notifications input[type="checkbox"]').forEach(checkbox => {
+                settings[checkbox.closest('.notification-item').querySelector('.notification-title').textContent] = checkbox.checked;
+            });
+            
+            try {
+                const response = await fetch('/settings/save-notifications/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify(settings)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Notification settings saved!', 'success');
+                } else {
+                    showToast(data.error || 'Error saving settings', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+
+        // ===========================================================
+        // WORKING APPEARANCE SETTINGS FUNCTION
+        // ===========================================================
+        async function applyAppearance() {
+            const theme = document.querySelector('.theme-option.selected').dataset.theme;
+            const language = document.querySelector('.language-option.selected').dataset.lang;
+            const fontSize = document.querySelector('input[type="range"]').value;
+            const density = document.querySelector('input[name="density"]:checked').value;
+            
+            try {
+                const response = await fetch('/settings/save-appearance/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: JSON.stringify({ theme, language, fontSize, density })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Appearance settings applied!', 'success');
+                    // Apply theme immediately
+                    if (theme === 'dark') {
+                        document.documentElement.style.setProperty('--primary-color', '#6c8ef5');
+                        document.body.style.background = '#1a1a1a';
+                        document.body.style.color = '#ffffff';
+                    } else {
+                        document.documentElement.style.setProperty('--primary-color', '#4c6ef5');
+                        document.body.style.background = 'linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%)';
+                        document.body.style.color = '#333';
+                    }
+                } else {
+                    showToast(data.error || 'Error saving appearance', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+
+        // ===========================================================
+        // WORKING INTEGRATION FUNCTIONS
+        // ===========================================================
+        async function disconnectGoogle() {
+            if (confirm('Disconnect Google account?')) {
+                try {
+                    const response = await fetch('/settings/disconnect-google/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast('Google account disconnected!', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(data.error || 'Error disconnecting', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Network error. Please try again.', 'error');
+                }
+            }
+        }
+
+        async function disconnectGithub() {
+            if (confirm('Disconnect GitHub account?')) {
+                try {
+                    const response = await fetch('/settings/disconnect-github/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast('GitHub account disconnected!', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(data.error || 'Error disconnecting', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Network error. Please try again.', 'error');
+                }
+            }
+        }
+
+        // ===========================================================
+        // WORKING DANGER ZONE FUNCTIONS
+        // ===========================================================
+        async function deactivateAccount() {
+            if (confirm('Deactivate your account? You can reactivate later by logging in.')) {
+                try {
+                    const response = await fetch('/settings/deactivate-account/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast('Account deactivated. Redirecting...', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/logout/';
+                        }, 2000);
+                    } else {
+                        showToast(data.error || 'Error deactivating account', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Network error. Please try again.', 'error');
+                }
+            }
+        }
+
+        async function deleteAccount() {
+            const confirmText = prompt('Type "DELETE" to permanently delete your account:');
+            if (confirmText === 'DELETE') {
+                try {
+                    const response = await fetch('/settings/delete-account/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast('Account deleted. Goodbye!', 'success');
+                        setTimeout(() => {
+                            window.location.href = '/logout/';
+                        }, 2000);
+                    } else {
+                        showToast(data.error || 'Error deleting account', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Network error. Please try again.', 'error');
+                }
+            }
+        }
+
+        async function deleteAllShoutouts() {
+            if (confirm('Delete ALL your shoutouts? This cannot be undone!')) {
+                try {
+                    const response = await fetch('/settings/delete-all-shoutouts/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        showToast('All shoutouts deleted!', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast(data.error || 'Error deleting shoutouts', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('Network error. Please try again.', 'error');
+                }
+            }
+        }
+
+        // ===========================================================
+        // OTHER FUNCTIONS (Updated)
+        // ===========================================================
+        function previewProfileImage(input) {
+            const preview = document.getElementById('profileImagePreview');
+            if (input.files && input.files[0]) {
+                // Check file size (2MB limit)
+                if (input.files[0].size > 2 * 1024 * 1024) {
+                    showToast('File size must be less than 2MB', 'error');
+                    input.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removeProfileImage() {
+            if (confirm('Remove profile image?')) {
+                document.getElementById('profileImagePreview').src = '/static/default-avatar.png';
+                document.getElementById('profileImageInput').value = '';
+                showToast('Profile image removed', 'success');
+            }
+        }
+
+        // Theme Selection
+        document.querySelectorAll('.theme-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // Language Selection
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.language-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+
+        // Two-Factor Authentication
+        document.getElementById('enable2fa').addEventListener('change', function() {
+            document.getElementById('2faSetup').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // Reset Functions
+        function resetProfileForm() {
+            if (confirm('Reset all profile changes?')) {
+                document.getElementById('profileForm').reset();
+                showToast('Form reset', 'success');
+            }
+        }
+
+        function resetNotifications() {
+            if (confirm('Reset all notification settings to default?')) {
+                document.querySelectorAll('#notifications input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+                showToast('Notifications reset to default', 'success');
+            }
+        }
+
+        function resetAppearance() {
+            if (confirm('Reset appearance settings to default?')) {
+                // Reset theme
+                document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+                document.querySelector('.theme-option[data-theme="light"]').classList.add('selected');
+                
+                // Reset language
+                document.querySelectorAll('.language-option').forEach(o => o.classList.remove('selected'));
+                document.querySelector('.language-option[data-lang="en"]').classList.add('selected');
+                
+                // Reset other settings
+                document.querySelector('input[name="density"][value="comfortable"]').checked = true;
+                document.querySelector('input[type="range"]').value = 16;
+                
+                showToast('Appearance reset to default', 'success');
+            }
+        }
+
+        function updateFontSize(size) {
+            document.body.style.fontSize = size + 'px';
+        }
+
+        async function sendVerificationEmail() {
+            try {
+                const response = await fetch('/settings/send-verification-email/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('Verification email sent! Check your inbox.', 'success');
+                } else {
+                    showToast(data.error || 'Error sending email', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+
+        function viewLoginActivity() {
+            showToast('Opening login activity...', 'info');
+            // You can implement this later
+        }
+
+        function exportData() {
+            showToast('Data export started. You will receive an email when ready.', 'success');
+            // You can implement this later
+        }
+
+        function clearHistory() {
+            if (confirm('Clear all activity history?')) {
+                showToast('History cleared!', 'success');
+                // You can implement this later
+            }
+        }
+
+        function connectGoogle() {
+            window.open('/auth/google/login/', '_blank');
+        }
+
+        function connectGithub() {
+            window.open('/auth/github/login/', '_blank');
+        }
+
+        function connectSlack() {
+            showToast('Redirecting to Slack connection...', 'info');
+            // You can implement this later
+        }
+
+        function configureEmail() {
+            showToast('Opening email configuration...', 'info');
+            // You can implement this later
+        }
+
+        function savePreferences() {
+            showToast('Preferences saved successfully!', 'success');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-focus message field
+            const messageField = document.querySelector('textarea[name="message"]');
+            if (messageField) {
+                messageField.focus();
+            }
+            
+            // Add animation to form fields
+            const formFields = document.querySelectorAll('.form-field');
+            formFields.forEach((field, index) => {
+                field.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

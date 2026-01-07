@@ -1,0 +1,104 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>🔔 Notifications</h2>
+    <p>Control how and when you receive notifications</p>
+</div>
+
+<form method="POST" class="settings-form">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📧</span>
+            Email Notifications
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.email_notifications }}
+                <div>
+                    <div style="font-weight: 600;">Enable Email Notifications</div>
+                    <div style="font-size: 13px; color: #666;">Receive notifications via email</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.digest_email.id_for_label }}">
+                Email Digest
+            </label>
+            {{ form.digest_email }}
+            <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                Receive a summary of unread notifications
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📱</span>
+            Push Notifications
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.push_notifications }}
+                <div>
+                    <div style="font-weight: 600;">Enable Push Notifications</div>
+                    <div style="font-size: 13px; color: #666;">Receive notifications in your browser</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>🔔</span>
+            Notification Types
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.mention_notifications }}
+                <div>
+                    <div style="font-weight: 600;">Mentions</div>
+                    <div style="font-size: 13px; color: #666;">When someone mentions you in a post</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.reaction_notifications }}
+                <div>
+                    <div style="font-weight: 600;">Reactions</div>
+                    <div style="font-size: 13px; color: #666;">When someone reacts to your posts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.comment_notifications }}
+                <div>
+                    <div style="font-weight: 600;">Comments</div>
+                    <div style="font-size: 13px; color: #666;">When someone comments on your posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <span>💾</span>
+            Save Notifications
+        </button>
+        <a href="{% url 'settings' %}" class="btn btn-secondary">
+            <span>←</span>
+            Cancel
+        </a>
+    </div>
+</form>
+{% endblock %}

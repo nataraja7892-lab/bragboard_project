@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shout-Out Feed</title>
+
+    <style>
+         /* ====== GLOBAL STYLES ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            padding: 20px;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 24px;
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+
+        /* ====== FILTER BOX ====== */
+        .filter-box {
+            margin-bottom: 30px; 
+            padding: 20px; 
+            background: white;
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .filter-box form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 1px solid #e0e6ed;
+            background: white;
+            font-size: 14px;
+            color: #333;
+            min-width: 180px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+            appearance: none;
+            padding-right: 35px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4c6ef5;
+            box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.1);
+        }
+
+        /* ====== SOCIAL MEDIA CARD ====== */
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #4c6ef5, #3b5bdb);
+            border-radius: 20px 0 0 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card-header img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card-header-content {
+            flex: 1;
+        }
+
+        .card-header-username {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1a1a1a;
+            margin-bottom: 2px;
+        }
+
+        .card-header-time {
+            font-size: 13px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-header-time::before {
+            content: '•';
+            color: #999;
+        }
+
+        .recipients {
+            margin: 16px 0;
+            padding: 12px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%);
+            border-radius: 12px;
+            border-left: 4px solid #4c6ef5;
+        }
+
+        .recipients span {
+            font-weight: 500;
+            color: #4c6ef5;
+            margin-right: 4px;
+        }
+
+        .card-message {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #333;
+            margin: 20px 0;
+            padding: 0 4px;
+        }
+
+        /* ====== IMAGE STYLES ====== */
+        .card-image {
+            margin: 20px 0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .card-image:hover img {
+            transform: scale(1.02);
+        }
+
+        /* ====== REACTIONS ====== */
+        .reactions {
+            margin: 24px 0;
+            padding: 16px 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+
+        .reactions-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .reaction-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .reaction-row:hover {
+            background: #fff;
+            border-color: #e0e6ed;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .react {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 4px;
+            border-radius: 50%;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .react:hover {
+            transform: scale(1.15);
+            background: rgba(76, 110, 245, 0.1);
+        }
+
+        .react.reacted {
+            transform: scale(1.25);
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1.25); }
+        }
+
+        .react.reacted::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50%;
+            background: rgba(76, 110, 245, 0.1);
+            animation: ripple 0.6s ease;
+        }
+
+        @keyframes ripple {
+            from { transform: scale(0); opacity: 1; }
+            to { transform: scale(2); opacity: 0; }
+        }
+
+        .count {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .reaction-row button {
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(76, 110, 245, 0.2);
+        }
+
+        .reaction-row button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(76, 110, 245, 0.3);
+            background: linear-gradient(135deg, #3b5bdb, #2b4bc2);
+        }
+
+        .reactor-list {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            border: 1px solid #e0e6ed;
+            animation: fadeIn 0.3s ease;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== COMMENTS SECTION ====== */
+        .comments-list {
+            margin-top: 24px;
+        }
+
+        .comment-wrapper {
+            margin-bottom: 16px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .view-more-comments, .show-less-comments {
+            background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+            border: 1px solid #e0e6ed;
+            padding: 8px 20px;
+            border-radius: 25px;
+            color: #4c6ef5;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 12px 0;
+            transition: all 0.3s ease;
+        }
+
+        .view-more-comments:hover, .show-less-comments:hover {
+            background: #4c6ef5;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 110, 245, 0.2);
+        }
+
+        /* ====== COMMENT FORM ====== */
+        .comment-form {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .comment-form input[type="text"] {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #e0e6ed;
+            background: #f8f9fa;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .comment-form input[type="text"]:focus {
+            outline: none;
+            border-color: #4c6ef5;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.1);
+        }
+
+        .comment-form button {
+            padding: 12px 28px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(76, 110, 245, 0.2);
+        }
+
+        .comment-form button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(76, 110, 245, 0.3);
+            background: linear-gradient(135deg, #3b5bdb, #2b4bc2);
+        }
+
+        /* ====== EDIT/DELETE LINKS ====== */
+        .action-links {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 20px;
+        }
+
+        .edit-link, .delete-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-link {
+            color: #4c6ef5;
+            background: rgba(76, 110, 245, 0.1);
+        }
+
+        .edit-link:hover {
+            background: rgba(76, 110, 245, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .delete-link {
+            color: #e53e3e;
+            background: rgba(229, 62, 62, 0.1);
+        }
+
+        .delete-link:hover {
+            background: rgba(229, 62, 62, 0.2);
+            transform: translateY(-1px);
+        }
+
+        /* ====== RESPONSIVE DESIGN ====== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .filter-box form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            select {
+                width: 100%;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+
+        /* ====== LOADING ANIMATION ====== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4c6ef5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* ====== SENTINEL STYLE ====== */
+        #infinite-sentinel {
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+        }
+
+        .hidden-comment {
+            display: none !important;
+        }
+
+        /* ====== TOOLTIP ====== */
+        #reactor-tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            max-width: 250px;
+            z-index: 9999;
+            animation: tooltipFade 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        @keyframes tooltipFade {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== INSTAGRAM COMMENT BUTTON STYLES ====== */
+        .instagram-comment-btn {
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 10px 0 15px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(76, 110, 245, 0.2);
+        }
+
+        .instagram-comment-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 110, 245, 0.3);
+            background: linear-gradient(135deg, #3b5bdb, #2b4bc2);
+        }
+
+        .instagram-comment-btn .comment-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+            margin-left: 4px;
+        }
+
+        /* ====== INSTAGRAM MODAL STYLES ====== */
+        .instagram-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .instagram-modal.active {
+            display: flex;
+        }
+
+        .instagram-modal-content {
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(60px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-image-section {
+            flex: 1.2;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image-section img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-comments-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            min-width: 350px;
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #efefef;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+        }
+
+        .modal-header img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #f8f9fa;
+        }
+
+        .modal-header-user {
+            flex: 1;
+        }
+
+        .modal-header-user .username {
+            font-weight: 700;
+            font-size: 15px;
+            color: #262626;
+            margin-bottom: 2px;
+        }
+
+        .modal-header-user .time {
+            font-size: 13px;
+            color: #8e8e8e;
+        }
+
+        .modal-close-btn {
+            background: rgba(239, 239, 239, 0.8);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #262626;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(220, 220, 220, 0.9);
+            transform: rotate(90deg);
+        }
+
+        .modal-message {
+            padding: 20px;
+            border-bottom: 1px solid #efefef;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #262626;
+            background: white;
+        }
+
+        .modal-comments-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #fafafa;
+        }
+
+        .modal-comment-item {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            animation: commentSlide 0.3s ease;
+        }
+
+        @keyframes commentSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .modal-comment-content {
+            flex: 1;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 18px;
+            border: 1px solid #efefef;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .modal-comment-user {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+            color: #262626;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-comment-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #262626;
+            margin-bottom: 6px;
+        }
+
+        .modal-comment-time {
+            font-size: 12px;
+            color: #8e8e8e;
+            margin-bottom: 8px;
+        }
+
+        .modal-comment-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 12px;
+        }
+
+        .modal-comment-actions a {
+            color: #8e8e8e;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            font-weight: 500;
+        }
+
+        .modal-comment-actions a:hover {
+            color: #4c6ef5;
+        }
+
+        .modal-input-section {
+            padding: 16px 20px;
+            border-top: 1px solid #efefef;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .modal-comment-form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .modal-comment-form input {
+            flex: 1;
+            padding: 14px 16px;
+            border: 1px solid #efefef;
+            background: #fafafa;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .modal-comment-form input:focus {
+            background: white;
+            border-color: #4c6ef5;
+            box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.1);
+        }
+
+        .modal-submit-btn {
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+
+        .modal-submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 110, 245, 0.3);
+        }
+
+        .modal-submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .modal-reply-form {
+            margin-top: 12px;
+            display: none;
+        }
+
+        .modal-reply-form.active {
+            display: flex;
+        }
+
+        .modal-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4c6ef5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8e8e8e;
+        }
+
+        .no-comments-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        /* ====== HEART ANIMATION ====== */
+        .heart-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 80px;
+            opacity: 0;
+            pointer-events: none;
+            animation: heartPop 0.8s ease;
+            color: #ff385c;
+            z-index: 1000;
+        }
+
+        @keyframes heartPop {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* ====== RESPONSIVE FOR MODAL ====== */
+        @media (max-width: 768px) {
+            .instagram-modal-content {
+                flex-direction: column;
+                height: 90vh;
+                width: 95%;
+            }
+            
+            .modal-image-section {
+                flex: 1;
+                max-height: 40vh;
+            }
+            
+            .modal-comments-section {
+                flex: 1;
+                min-height: 50vh;
+            }
+            
+            .instagram-comment-btn {
+                padding: 8px 20px;
+                font-size: 13px;
+            }
+        }
+
+        /* ====== ADDITIONAL STYLES FOR NESTED COMMENTS ====== */
+        .nested-comments {
+            margin-left: 48px;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .nested-comments::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e0e0e0;
+        }
+
+        .comment-with-replies {
+            position: relative;
+        }
+
+        .view-replies-btn {
+            background: none;
+            border: none;
+            color: #8e8e8e;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 0;
+            margin: 4px 0 8px 48px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-replies-btn:hover {
+            color: #4c6ef5;
+        }
+
+        .view-replies-btn .reply-count {
+            background: #f0f0f0;
+            padding: 1px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .replies-container {
+            margin-left: 48px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .edit-comment-form {
+            margin-top: 8px;
+            display: none;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .edit-comment-form.active {
+            display: flex;
+        }
+
+        .edit-comment-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e0e6ed;
+            border-radius: 18px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 40px;
+            max-height: 120px;
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .save-edit-btn, .cancel-edit-btn {
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .save-edit-btn {
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+        }
+
+        .cancel-edit-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .delete-confirmation {
+            margin-top: 8px;
+            padding: 12px;
+            background: #fff3f3;
+            border: 1px solid #ffcdcd;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .delete-confirmation.active {
+            display: block;
+        }
+
+        .confirm-delete-btn, .cancel-delete-btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 8px;
+        }
+
+        .confirm-delete-btn {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .cancel-delete-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .reply-form-container {
+            margin-top: 12px;
+            margin-left: 48px;
+            display: none;
+        }
+
+        .reply-form-container.active {
+            display: block;
+        }
+
+        .replying-to-indicator {
+            font-size: 11px;
+            color: #8e8e8e;
+            margin-bottom: 4px;
+        }
+
+        .replying-to-name {
+            font-weight: 600;
+            color: #4c6ef5;
+        }
+
+        .reply-input-container {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .reply-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .reply-input-wrapper {
+            flex: 1;
+        }
+
+        .reply-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e0e6ed;
+            border-radius: 18px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 40px;
+            max-height: 100px;
+        }
+
+        .reply-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: flex-end;
+        }
+
+        .post-reply-btn, .cancel-reply-btn {
+            padding: 6px 16px;
+            border-radius: 18px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .post-reply-btn {
+            background: linear-gradient(135deg, #4c6ef5, #3b5bdb);
+            color: white;
+        }
+
+        .cancel-reply-btn {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .deleted-comment {
+            color: #8e8e8e;
+            font-style: italic;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px dashed #e0e0e0;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4c6ef5;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 10001;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* ====== COMMENT LIKE STYLES ====== */
+        .comment-like-btn {
+            background: none;
+            border: none;
+            color: #8e8e8e;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .comment-like-btn:hover {
+            color: #ff385c;
+            background: rgba(255, 56, 92, 0.1);
+        }
+
+        .comment-like-btn.liked {
+            color: #ff385c;
+            font-weight: 600;
+        }
+
+        .comment-like-btn .like-count {
+            font-size: 11px;
+            font-weight: 500;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .comment-likes-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-left: 8px;
+            font-size: 11px;
+            color: #8e8e8e;
+            background: rgba(255, 56, 92, 0.1);
+            padding: 1px 6px;
+            border-radius: 10px;
+        }
+
+        .comment-likes-icon {
+            color: #ff385c;
+            font-size: 10px;
+        }
+
+        .comment-heart-animation {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0;
+            pointer-events: none;
+            animation: commentHeartPop 0.6s ease;
+            color: #ff385c;
+            z-index: 1000;
+        }
+
+        @keyframes commentHeartPop {
+            0% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        /* Comment like tooltip */
+        .comment-like-tooltip {
+            position: absolute;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            z-index: 9999;
+            animation: tooltipFade 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 200px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✨ Shout-Out Feed</h2>
+
+    <!---------------- FILTERS ---------------->
+    <div class="filter-box">
+        <form method="GET">
+            <select name="sender">
+                <option value="">👤 Filter by Sender</option>
+                {% for emp in employees %}
+                    <option value="{{ emp.id }}">{{ emp.username }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="department">
+                <option value="">🏢 Filter by Department</option>
+                {% for dep in departments %}
+                    <option value="{{ dep }}">{{ dep }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" style="background: linear-gradient(135deg, #4c6ef5, #3b5bdb); color: white; padding: 10px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600;">🔍 Apply Filters</button>
+        </form>
+    </div>
+
+    <!---------------- FEED CONTAINER ---------------->
+    <div id="feed-container">
+        {% for s in shoutouts %}
+            {% include "shoutouts/partials/shoutout_item.html" with s=s %}
+        {% endfor %}
+    </div>
+
+    <!---------------- INFINITE SCROLL SENTINEL ---------------->
+    <div id="infinite-sentinel">
+        <div class="loading">Loading more shoutouts...</div>
+    </div>
+</div>
+
+<!-- Instagram Comment Modal -->
+<div id="instagramModal" class="instagram-modal">
+    <div class="instagram-modal-content">
+        <div class="modal-image-section">
+            <!-- Image will be loaded here -->
+        </div>
+        <div class="modal-comments-section">
+            <div class="modal-header">
+                <!-- Header will be loaded here -->
+            </div>
+            <div class="modal-message" style="display: none;"></div>
+            <div class="modal-comments-list">
+                <!-- Comments will be loaded here -->
+            </div>
+            <div class="modal-input-section">
+                <form class="modal-comment-form" id="modalCommentForm">
+                    <input type="text" placeholder="Add a comment..." autocomplete="off" id="modalCommentInput">
+                    <button type="submit" class="modal-submit-btn">Post</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reaction user list tooltip -->
+<div id="reactor-tooltip"></div>
+
+<script>
+// -------- CSRF Helper ---------
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie) {
+        const cookies = document.cookie.split(';');
+        for (let c of cookies) {
+            c = c.trim();
+            if (c.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(c.slice(name.length + 1));
+            }
+        }
+    }
+    return cookieValue;
+}
+const csrftoken = getCookie("csrftoken");
+
+// -----------------------------------------------------------
+// 1) REACTION TOGGLE (AJAX) - KEEP EXISTING
+// -----------------------------------------------------------
+document.addEventListener("click", function(e) {
+
+    let btn = e.target.closest(".react");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    let shoutId = btn.dataset.id;
+    let emoji = btn.dataset.emoji;
+    let card = btn.closest(".card");
+
+    fetch(`/shoutouts/ajax/react/toggle/${shoutId}/`, {
+        method: "POST",
+        headers: { 
+            "X-CSRFToken": csrftoken,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ emoji: emoji })
+    })
+    .then(r => r.json())
+    .then(data => {
+
+        if (!data.ok) return;
+
+        // ⭐ UPDATE ALL COUNTS (both add & remove work)
+        for (let [emo, count] of Object.entries(data.counts)) {
+            let counter = card.querySelector(`.react[data-emoji="${emo}"] .count`);
+            if (counter) {
+                counter.textContent = count;
+            }
+        }
+
+        // ⭐ TOGGLE VISUAL REACTION STATE
+        if (data.action === "added") {
+            btn.classList.add("reacted");
+        } else if (data.action === "removed") {
+            btn.classList.remove("reacted");
+        }
+
+    })
+    .catch(err => console.error("Reaction AJAX error:", err));
+});
+
+// -----------------------------------------------------------
+// 2) ADD COMMENT (AJAX) - KEEP EXISTING
+// -----------------------------------------------------------
+document.addEventListener("submit", function (e) {
+    if (!e.target.matches(".comment-form") && !e.target.matches(".reply-form"))
+        return;
+
+    e.preventDefault();
+
+    const form = e.target;
+    const shoutId = form.dataset.shoutId;
+    const input = form.querySelector("input[name='comment']");
+    const text = input.value.trim();
+    const parentId = form.dataset.parentId || null;
+
+    if (!text) return;
+
+    const fd = new FormData();
+    fd.append("text", text);
+    if (parentId) fd.append("parent_id", parentId);
+
+    fetch(`/shoutouts/ajax/comment/add/${shoutId}/`, {
+        method: "POST",
+        headers: { "X-CSRFToken": csrftoken },
+        body: fd
+    })
+        .then((r) => r.json())
+        .then((data) => {
+            if (!data.ok) return;
+
+            const temp = document.createElement("div");
+            temp.innerHTML = data.comment_html;
+
+            const newComment = temp.firstElementChild;
+            newComment.style.opacity = 0;
+
+            let container;
+
+            if (parentId) {
+                // Append reply under parent comment
+                container = document.querySelector(`.comments[data-comment-id="${parentId}"]`);
+            } else {
+                // Append top-level comment in shout card
+                container = form.closest(".card").querySelector(".comments-list");
+            }
+
+            container.appendChild(newComment);
+
+            // Animation
+            setTimeout(() => {
+                newComment.style.transition = "opacity .3s ease, transform .3s ease";
+                newComment.style.opacity = 1;
+                newComment.style.transform = "translateY(0)";
+            }, 10);
+
+            input.value = "";
+            if (form.classList.contains("reply-form")) form.style.display = "none";
+        });
+});
+
+// -----------------------------------------------------------
+// 3) EDIT COMMENT (AJAX) - KEEP EXISTING
+// -----------------------------------------------------------
+document.addEventListener("click", function(e){
+    if (e.target.matches(".edit-comment")) {
+        e.preventDefault();
+
+        const id = e.target.dataset.id;
+        const commentEl = document.querySelector(`.comments[data-comment-id="${id}"]`);
+        const content = commentEl.querySelector(".comment-text");
+        const original = content.textContent;
+        
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = original;
+        input.style.width = "60%";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.textContent = "Save";
+        saveBtn.style.marginLeft = "6px";
+
+        content.replaceWith(input);
+        e.target.style.display = "none";
+        commentEl.appendChild(saveBtn);
+
+        saveBtn.onclick = () => {
+            const newText = input.value.trim();
+            if (!newText) return;
+
+            const fd = new FormData();
+            fd.append("text", newText);
+
+            fetch(`/shoutouts/ajax/comment/edit/${id}/`, {
+                method: "POST",
+                headers: {"X-CSRFToken": csrftoken},
+                body: fd
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    const temp = document.createElement("div");
+                    temp.innerHTML = data.comment_html;
+                    commentEl.replaceWith(temp.firstElementChild);
+                }
+            });
+        };
+    }
+});
+
+// -----------------------------------------------------------
+// 4) DELETE COMMENT (AJAX) - KEEP EXISTING
+// -----------------------------------------------------------
+document.addEventListener("click", function(e){
+    if (e.target.matches(".delete-comment")) {
+        e.preventDefault();
+        const id = e.target.dataset.id;
+
+        if (!confirm("Delete this comment?")) return;
+
+        fetch(`/shoutouts/ajax/comment/delete/${id}/`, {
+            method: "POST",
+            headers: {"X-CSRFToken": csrftoken}
+        })
+    .then(r => r.json())
+    .then(data => {
+        if (data.ok) {
+            const el = document.querySelector(`.comments[data-comment-id="${id}"]`);
+            if (el) {
+                el.style.transition = "opacity .3s, height .3s";
+                el.style.opacity = 0;
+                setTimeout(() => el.remove(), 300);
+            }
+        }
+    });
+}
+});
+
+// -----------------------------------------------------------
+// 5) INFINITE SCROLL - KEEP EXISTING
+// -----------------------------------------------------------
+let currentPage = 1;
+const feedContainer = document.getElementById("feed-container");
+const sentinel = document.getElementById("infinite-sentinel");
+
+const observer = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) {
+        currentPage++;
+
+        fetch(`/shoutouts/feed/page/${currentPage}/`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    const temp = document.createElement("div");
+                    temp.innerHTML = data.html;
+
+                    [...temp.children].forEach(child =>
+                        feedContainer.appendChild(child)
+                    );
+
+                    if (!data.has_next) observer.disconnect();
+                }
+            })
+            .catch(() => observer.disconnect());
+    }
+}, { rootMargin: "200px" });
+
+observer.observe(sentinel);
+
+// -----------------------------------------------------------
+// 6) LOAD REACTORS - KEEP EXISTING
+// -----------------------------------------------------------
+function loadReactors(shoutoutId, emoji, button) {
+    const container = button.closest(".reactions").querySelector(".reactor-list");
+
+    // toggle hide/show
+    if (container.style.display === "block") {
+        container.style.display = "none";
+        return;
+    }
+
+    fetch(`/shoutouts/reactors/${shoutoutId}/${emoji}/`)
+        .then(r => r.json())
+        .then(data => {
+            if (!data.users.length) {
+                container.innerHTML = "No reactions yet.";
+            } else {
+                container.innerHTML =
+                    `<strong>Users who reacted ${emoji}:</strong><br>` +
+                    data.users.map(u => `• ${u}`).join("<br>");
+            }
+
+            container.style.display = "block";
+        });
+}
+
+// -----------------------------------------------------------
+// 7) SHOW MORE / SHOW LESS COMMENTS - KEEP EXISTING
+// -----------------------------------------------------------
+document.addEventListener("click", function(e) {
+    // View more comments
+    if (e.target.classList.contains("view-more-comments")) {
+        e.preventDefault();
+        const btn = e.target;
+        const card = btn.closest(".card");
+        
+        // Find all hidden comments in this card
+        const hiddenComments = card.querySelectorAll(".hidden-comment");
+        
+        // Show all hidden comments
+        hiddenComments.forEach(el => {
+            el.style.display = "block";
+            el.classList.remove("hidden-comment");
+        });
+        
+        // Hide the "view more" button
+        btn.style.display = "none";
+        
+        // Show the "show less" button
+        const showLessBtn = card.querySelector(".show-less-comments");
+        if (showLessBtn) {
+            showLessBtn.style.display = "inline-block";
+        }
+    }
+    
+    // Show less comments
+    if (e.target.classList.contains("show-less-comments")) {
+        e.preventDefault();
+        const btn = e.target;
+        const card = btn.closest(".card");
+        
+        // Find all comment wrappers
+        const commentWrappers = card.querySelectorAll(".comment-wrapper");
+        
+        // Hide all except first 5 comments
+        commentWrappers.forEach((el, index) => {
+            if (index >= 5) {
+                el.style.display = "none";
+                el.classList.add("hidden-comment");
+            } else {
+                el.style.display = "block";
+                el.classList.remove("hidden-comment");
+            }
+        });
+        
+        // Hide the "show less" button
+        btn.style.display = "none";
+        
+        // Show the "view more" button again
+        const viewMoreBtn = card.querySelector(".view-more-comments");
+        if (viewMoreBtn) {
+            viewMoreBtn.style.display = "inline-block";
+        }
+    }
+});
+
+// ===========================================================
+// NEW: COMMENT LIKES SYSTEM - FIXED VERSION
+// ===========================================================
+
+// Function to handle comment like/unlike
+function toggleCommentLike(commentId, button) {
+    // Create heart animation
+    const heart = document.createElement('div');
+    heart.className = 'comment-heart-animation';
+    heart.innerHTML = '❤️';
+    heart.style.position = 'absolute';
+    heart.style.left = '50%';
+    heart.style.top = '50%';
+    heart.style.transform = 'translate(-50%, -50%)';
+    
+    // Add to button parent for positioning
+    button.style.position = 'relative';
+    button.appendChild(heart);
+    
+    // Remove after animation
+    setTimeout(() => {
+        if (heart.parentNode === button) {
+            button.removeChild(heart);
+        }
+    }, 600);
+    
+    // Send like/unlike request
+    fetch(`/shoutouts/ajax/comment/like/${commentId}/`, {
+        method: "POST",
+        headers: { 
+            "X-CSRFToken": csrftoken
+        },
+        body: JSON.stringify({ action: 'toggle' })
+    })
+    .then(r => {
+        if (!r.ok) throw new Error('Network response was not ok');
+        return r.json();
+    })
+    .then(data => {
+        if (data.ok) {
+            // Update like count in button
+            const likeCountSpan = button.querySelector('.like-count');
+            if (likeCountSpan) {
+                likeCountSpan.textContent = data.likes_count || 0;
+            }
+            
+            // Toggle liked class
+            if (data.liked) {
+                button.classList.add('liked');
+                button.innerHTML = `❤️ <span class="like-count">${data.likes_count || 0}</span>`;
+            } else {
+                button.classList.remove('liked');
+                button.innerHTML = `🤍 <span class="like-count">${data.likes_count || 0}</span>`;
+            }
+            
+            // Update comment likes count display in modal if exists
+            updateCommentLikesDisplay(commentId, data.likes_count || 0);
+            
+            // Show success message
+            showToast(data.liked ? 'Comment liked!' : 'Comment unliked!');
+        } else {
+            showToast('Failed to update like', 'error');
+        }
+    })
+    .catch(err => {
+        console.error("Comment like AJAX error:", err);
+        showToast('Error updating like', 'error');
+    });
+}
+
+// Function to update comment likes display in modal
+function updateCommentLikesDisplay(commentId, likesCount) {
+    // Find all elements with this comment ID in modal
+    const likesCountDisplays = document.querySelectorAll(`.comment-likes-count[data-comment-id="${commentId}"]`);
+    const likeButtons = document.querySelectorAll(`.comment-like-btn[data-comment-id="${commentId}"] .like-count`);
+    
+    // Update likes count displays
+    likesCountDisplays.forEach(display => {
+        if (likesCount > 0) {
+            display.innerHTML = `<span class="comment-likes-icon">❤️</span> ${likesCount}`;
+            display.style.display = 'inline-flex';
+        } else {
+            display.style.display = 'none';
+        }
+    });
+    
+    // Update like buttons count
+    likeButtons.forEach(button => {
+        button.textContent = likesCount;
+    });
+}
+
+// Function to show comment likes tooltip
+function showCommentLikes(commentId, element) {
+    fetch(`/shoutouts/ajax/comment/likes/${commentId}/`)
+        .then(r => {
+            if (!r.ok) throw new Error('Network response was not ok');
+            return r.json();
+        })
+        .then(data => {
+            if (data.ok && data.users && data.users.length > 0) {
+                // Create tooltip
+                const tooltip = document.createElement('div');
+                tooltip.className = 'comment-like-tooltip';
+                tooltip.innerHTML = `
+                    <strong>Liked by:</strong><br>
+                    ${data.users.slice(0, 10).map(u => `• ${u.username || u.email}`).join('<br>')}
+                    ${data.users.length > 10 ? `<br>and ${data.users.length - 10} more...` : ''}
+                `;
+                
+                // Position tooltip near the element
+                const rect = element.getBoundingClientRect();
+                tooltip.style.position = 'fixed';
+                tooltip.style.top = (rect.top - tooltip.offsetHeight - 10) + 'px';
+                tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+                tooltip.style.zIndex = '10000';
+                
+                document.body.appendChild(tooltip);
+                
+                // Remove tooltip when clicking anywhere
+                const removeTooltip = () => {
+                    if (tooltip.parentNode) {
+                        tooltip.style.opacity = '0';
+                        tooltip.style.transition = 'opacity 0.2s';
+                        setTimeout(() => {
+                            if (tooltip.parentNode) tooltip.remove();
+                        }, 200);
+                    }
+                };
+                
+                // Add click listener to remove tooltip
+                tooltip.addEventListener('click', removeTooltip);
+                
+                // Auto remove after 3 seconds
+                setTimeout(removeTooltip, 3000);
+                
+                // Also remove when clicking outside
+                document.addEventListener('click', function handleOutsideClick(e) {
+                    if (!tooltip.contains(e.target) && !element.contains(e.target)) {
+                        removeTooltip();
+                        document.removeEventListener('click', handleOutsideClick);
+                    }
+                });
+            }
+        })
+        .catch(err => {
+            console.error("Error loading comment likes:", err);
+            showToast('Error loading likes', 'error');
+        });
+}
+
+// ===========================================================
+// INSTAGRAM-STYLE COMMENT MODAL WITH FIXED LIKES
+// ===========================================================
+
+let currentModalShoutoutId = null;
+
+// Helper function to show toast notifications
+function showToast(message, type = 'success') {
+    // Remove existing toasts
+    const existingToasts = document.querySelectorAll('.toast');
+    existingToasts.forEach(toast => toast.remove());
+    
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    toast.style.background = type === 'error' ? '#e53e3e' : '#4c6ef5';
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => {
+            if (toast.parentNode) toast.remove();
+        }, 300);
+    }, 3000);
+}
+
+// Function to render nested comments with PROPER likes
+function renderNestedComments(comments, depth = 0) {
+    if (!comments || comments.length === 0) return '';
+    
+    let html = '';
+    comments.forEach(comment => {
+        const marginLeft = depth * 48;
+        const likesCount = comment.likes_count || 0;
+        const isLiked = comment.is_liked || false;
+        const likeIcon = isLiked ? '❤️' : '🤍';
+        
+        html += `
+            <div class="comment-with-replies" style="margin-left: ${marginLeft}px;" data-comment-id="${comment.id}">
+                <div class="modal-comment-item">
+                    <img src="${comment.avatar || '/static/default-avatar.png'}" 
+                         alt="${comment.user}" 
+                         class="modal-comment-avatar">
+                    <div class="modal-comment-content">
+                        <div class="modal-comment-user">
+                            <strong>${comment.user}</strong>
+                            <span class="modal-comment-time">${comment.time_ago}</span>
+                            ${likesCount > 0 ? `
+                                <span class="comment-likes-count" data-comment-id="${comment.id}" 
+                                      onclick="showCommentLikes(${comment.id}, this)"
+                                      style="display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; background: rgba(255, 56, 92, 0.1); border-radius: 10px; cursor: pointer;">
+                                    <span class="comment-likes-icon" style="color: #ff385c;">❤️</span> 
+                                    <span style="font-size: 11px; font-weight: 500;">${likesCount}</span>
+                                </span>
+                            ` : ''}
+                        </div>
+                        <div class="modal-comment-text" id="comment-text-${comment.id}">${comment.text}</div>
+                        
+                        <div class="modal-comment-actions">
+                            <button class="comment-like-btn ${isLiked ? 'liked' : ''}" 
+                                    data-comment-id="${comment.id}"
+                                    onclick="toggleCommentLike(${comment.id}, this)">
+                                ${likeIcon}
+                                <span class="like-count" style="margin-left: 4px;">${likesCount}</span>
+                            </button>
+                            ${comment.is_editable ? `<a href="#" onclick="startEditComment(${comment.id})" style="margin-left: 12px;">✏️ Edit</a>` : ''}
+                            ${comment.is_deletable ? `<a href="#" onclick="showDeleteConfirmation(${comment.id})" style="margin-left: 12px;" class="delete-action">🗑️ Delete</a>` : ''}
+                            <a href="#" onclick="showReplyForm(${comment.id}, '${comment.user.replace(/'/g, "\\'")}')" style="margin-left: 12px;">↩️ Reply</a>
+                        </div>
+                        
+                        <!-- Edit Form -->
+                        <div class="edit-comment-form" id="edit-form-${comment.id}" style="display: none;">
+                            <textarea class="edit-comment-input" id="edit-input-${comment.id}" rows="2">${comment.text}</textarea>
+                            <div class="edit-buttons">
+                                <button class="save-edit-btn" onclick="saveEditedComment(${comment.id})">Save</button>
+                                <button class="cancel-edit-btn" onclick="cancelEditComment(${comment.id})">Cancel</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Delete Confirmation -->
+                        <div class="delete-confirmation" id="delete-confirm-${comment.id}" style="display: none;">
+                            <p>Are you sure you want to delete this comment?</p>
+                            <button class="confirm-delete-btn" onclick="confirmDeleteComment(${comment.id})">Delete</button>
+                            <button class="cancel-delete-btn" onclick="cancelDeleteComment(${comment.id})">Cancel</button>
+                        </div>
+                        
+                        <!-- Reply Form -->
+                        <div class="reply-form-container" id="reply-form-container-${comment.id}" style="display: none;">
+                            <div class="replying-to-indicator">
+                                Replying to <span class="replying-to-name">${comment.user}</span>
+                            </div>
+                            <div class="reply-input-container">
+                                <img src="/static/default-avatar.png" class="reply-avatar" alt="Your avatar">
+                                <div class="reply-input-wrapper">
+                                    <textarea class="reply-input" id="reply-input-${comment.id}" placeholder="Write a reply..." rows="2"></textarea>
+                                    <div class="reply-buttons">
+                                        <button class="post-reply-btn" onclick="postReply(${comment.id})">Post</button>
+                                        <button class="cancel-reply-btn" onclick="cancelReply(${comment.id})">Cancel</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${comment.replies && comment.replies.length > 0 ? `
+                    <button class="view-replies-btn" onclick="toggleReplies(${comment.id})">
+                        <span>View ${comment.replies.length} ${comment.replies.length === 1 ? 'reply' : 'replies'}</span>
+                        <span class="reply-count" style="background: #f0f0f0; padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 6px;">${comment.replies.length}</span>
+                    </button>
+                    <div class="replies-container" id="replies-${comment.id}" style="display: none;">
+                        ${renderNestedComments(comment.replies, depth + 1)}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    });
+    
+    return html;
+}
+
+// Main function to open Instagram modal
+function openInstagramComments(shoutoutId) {
+    currentModalShoutoutId = shoutoutId;
+    const modal = document.getElementById('instagramModal');
+    
+    // Show loading
+    const modalCommentsList = modal.querySelector('.modal-comments-list');
+    modalCommentsList.innerHTML = `
+        <div class="modal-loading">
+            <div class="spinner"></div>
+            <div style="margin-top: 10px; color: #666;">Loading comments...</div>
+        </div>
+    `;
+    
+    // Show modal
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    
+    // Fetch shoutout data with nested comments and likes
+    fetch(`/shoutouts/ajax/modal/${shoutoutId}/`)
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            if (!data.ok) {
+                throw new Error(data.error || 'Failed to load data');
+            }
+            updateModalContent(data);
+        })
+        .catch(error => {
+            console.error('Error loading modal:', error);
+            showModalError('Failed to load comments. Please try again.');
+        });
+}
+
+function updateModalContent(data) {
+    const modal = document.getElementById('instagramModal');
+    const imageSection = modal.querySelector('.modal-image-section');
+    const header = modal.querySelector('.modal-header');
+    const messageSection = modal.querySelector('.modal-message');
+    const commentsList = modal.querySelector('.modal-comments-list');
+    
+    // Set image
+    if (data.image_url) {
+        imageSection.innerHTML = `<img src="${data.image_url}" alt="Shoutout Image" style="width: 100%; height: 100%; object-fit: contain;">`;
+    } else {
+        imageSection.innerHTML = `
+            <div style="color: white; text-align: center; padding: 40px;">
+                <div style="font-size: 64px; margin-bottom: 16px; opacity: 0.5;">📢</div>
+                <div style="font-size: 16px; opacity: 0.7;">No Image</div>
+            </div>
+        `;
+    }
+    
+    // Set header
+    header.innerHTML = `
+        <img src="${data.sender_avatar || '/static/default-avatar.png'}" alt="${data.sender_name}">
+        <div class="modal-header-user">
+            <div class="username">${data.sender_name}</div>
+            <div class="time">${data.time_ago}</div>
+        </div>
+        <button class="modal-close-btn" onclick="closeInstagramComments()">×</button>
+    `;
+    
+    // Set message
+    messageSection.textContent = data.message;
+    messageSection.style.display = 'block';
+    
+    // Set comments (nested structure with likes)
+    if (!data.comments || data.comments.length === 0) {
+        commentsList.innerHTML = `
+            <div class="no-comments">
+                <div class="no-comments-icon">💬</div>
+                <div>No comments yet</div>
+                <div style="font-size: 13px; margin-top: 8px; opacity: 0.7;">Be the first to comment!</div>
+            </div>
+        `;
+    } else {
+        commentsList.innerHTML = renderNestedComments(data.comments);
+    }
+    
+    // Set up comment form
+    const commentForm = modal.querySelector('.modal-comment-form');
+    commentForm.onsubmit = handleModalCommentSubmit;
+    const commentInput = commentForm.querySelector('input');
+    commentInput.focus();
+    commentInput.value = '';
+}
+
+function handleModalCommentSubmit(event) {
+    event.preventDefault();
+    
+    if (!currentModalShoutoutId) return;
+    
+    const form = event.target;
+    const input = form.querySelector('input');
+    const text = input.value.trim();
+    
+    if (!text) return;
+    
+    const submitBtn = form.querySelector('.modal-submit-btn');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Posting...';
+    
+    fetch(`/shoutouts/ajax/comment/add/${currentModalShoutoutId}/`, {
+        method: 'POST',
+        headers: { 
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `text=${encodeURIComponent(text)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.ok) {
+            // Add new comment to modal
+            const commentsList = document.querySelector('.modal-comments-list');
+            
+            // Remove "no comments" message if exists
+            const noComments = commentsList.querySelector('.no-comments');
+            if (noComments) noComments.remove();
+            
+            // Create new comment with likes data
+            const newComment = {
+                id: data.comment_id || Date.now(),
+                user: 'You',
+                avatar: '/static/default-avatar.png',
+                text: text,
+                time_ago: 'just now',
+                likes_count: 0,
+                is_liked: false,
+                is_editable: true,
+                is_deletable: true,
+                replies: []
+            };
+            
+            // Create new comment HTML
+            const newCommentHTML = renderNestedComments([newComment]);
+            
+            // Add to the beginning of comments
+            const commentThread = commentsList.querySelector('.comment-with-replies');
+            if (commentThread) {
+                commentsList.insertAdjacentHTML('afterbegin', newCommentHTML);
+            } else {
+                commentsList.innerHTML = newCommentHTML;
+            }
+            
+            // Scroll to top
+            commentsList.scrollTop = 0;
+            
+            // Clear input
+            input.value = '';
+            input.focus();
+            
+            // Update comment count in feed
+            updateCommentCount(currentModalShoutoutId, 1);
+            showToast('Comment posted successfully!');
+        } else {
+            showToast('Failed to post comment', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error posting comment:', error);
+        showToast('Error posting comment', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+    });
+}
+
+// Comment actions for Instagram modal
+function startEditComment(commentId) {
+    document.getElementById(`edit-form-${commentId}`).style.display = 'flex';
+    document.querySelector(`[data-comment-id="${commentId}"] .modal-comment-actions`).style.display = 'none';
+}
+
+function cancelEditComment(commentId) {
+    document.getElementById(`edit-form-${commentId}`).style.display = 'none';
+    document.querySelector(`[data-comment-id="${commentId}"] .modal-comment-actions`).style.display = 'flex';
+}
+
+function saveEditedComment(commentId) {
+    const newText = document.getElementById(`edit-input-${commentId}`).value.trim();
+    if (!newText) return;
+    
+    fetch(`/shoutouts/ajax/comment/edit/${commentId}/`, {
+        method: 'POST',
+        headers: { 
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `text=${encodeURIComponent(newText)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.ok) {
+            document.getElementById(`comment-text-${commentId}`).textContent = newText;
+            cancelEditComment(commentId);
+            showToast('Comment updated successfully!');
+        } else {
+            showToast('Failed to update comment', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error updating comment:', error);
+        showToast('Error updating comment', 'error');
+    });
+}
+
+function showDeleteConfirmation(commentId) {
+    document.getElementById(`delete-confirm-${commentId}`).style.display = 'block';
+    document.querySelector(`[data-comment-id="${commentId}"] .modal-comment-actions`).style.display = 'none';
+}
+
+function cancelDeleteComment(commentId) {
+    document.getElementById(`delete-confirm-${commentId}`).style.display = 'none';
+    document.querySelector(`[data-comment-id="${commentId}"] .modal-comment-actions`).style.display = 'flex';
+}
+
+function confirmDeleteComment(commentId) {
+    fetch(`/shoutouts/ajax/comment/delete/${commentId}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrftoken }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.ok) {
+            const commentElement = document.querySelector(`[data-comment-id="${commentId}"]`);
+            if (commentElement) {
+                commentElement.innerHTML = `
+                    <div class="deleted-comment">
+                        Comment deleted
+                    </div>
+                `;
+            }
+            updateCommentCount(currentModalShoutoutId, -1);
+            showToast('Comment deleted successfully!');
+        } else {
+            showToast('Failed to delete comment', 'error');
+            cancelDeleteComment(commentId);
+        }
+    })
+    .catch(error => {
+        console.error('Error deleting comment:', error);
+        showToast('Error deleting comment', 'error');
+        cancelDeleteComment(commentId);
+    });
+}
+
+function showReplyForm(commentId, replyingTo) {
+    const formContainer = document.getElementById(`reply-form-container-${commentId}`);
+    formContainer.style.display = formContainer.style.display === 'block' ? 'none' : 'block';
+    if (formContainer.style.display === 'block') {
+        document.getElementById(`reply-input-${commentId}`).focus();
+    }
+}
+
+function cancelReply(commentId) {
+    document.getElementById(`reply-form-container-${commentId}`).style.display = 'none';
+    document.getElementById(`reply-input-${commentId}`).value = '';
+}
+
+function postReply(commentId) {
+    const replyText = document.getElementById(`reply-input-${commentId}`).value.trim();
+    if (!replyText) return;
+    
+    fetch(`/shoutouts/ajax/comment/add/${currentModalShoutoutId}/`, {
+        method: 'POST',
+        headers: { 
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `text=${encodeURIComponent(replyText)}&parent_id=${commentId}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.ok) {
+            // Create reply element with likes
+            const replyData = {
+                id: data.comment_id || Date.now(),
+                user: 'You',
+                avatar: '/static/default-avatar.png',
+                text: replyText,
+                time_ago: 'just now',
+                likes_count: 0,
+                is_liked: false,
+                is_editable: true,
+                is_deletable: true,
+                replies: []
+            };
+            
+            const replyHTML = renderNestedComments([replyData], 1);
+            
+            // Add reply to the replies container or create one
+            let repliesContainer = document.getElementById(`replies-${commentId}`);
+            if (!repliesContainer) {
+                // Create replies container
+                const parentComment = document.querySelector(`[data-comment-id="${commentId}"]`);
+                parentComment.insertAdjacentHTML('beforeend', `
+                    <div class="replies-container" id="replies-${commentId}" style="display: block;">
+                        ${replyHTML}
+                    </div>
+                `);
+                repliesContainer = document.getElementById(`replies-${commentId}`);
+            } else {
+                repliesContainer.insertAdjacentHTML('beforeend', replyHTML);
+            }
+            
+            // Hide the view replies button if it exists
+            const viewRepliesBtn = document.querySelector(`.view-replies-btn[onclick="toggleReplies(${commentId})"]`);
+            if (viewRepliesBtn) {
+                viewRepliesBtn.style.display = 'none';
+            }
+            
+            // Show the replies container
+            repliesContainer.style.display = 'block';
+            
+            // Clear and hide reply form
+            cancelReply(commentId);
+            
+            // Update comment count
+            updateCommentCount(currentModalShoutoutId, 1);
+            showToast('Reply posted successfully!');
+        } else {
+            showToast('Failed to post reply', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error posting reply:', error);
+        showToast('Error posting reply', 'error');
+    });
+}
+
+function toggleReplies(commentId) {
+    const repliesContainer = document.getElementById(`replies-${commentId}`);
+    const viewBtn = document.querySelector(`.view-replies-btn[onclick="toggleReplies(${commentId})"]`);
+    
+    if (repliesContainer.style.display === 'none') {
+        repliesContainer.style.display = 'block';
+        viewBtn.innerHTML = `<span>Hide replies</span>`;
+    } else {
+        repliesContainer.style.display = 'none';
+        const replyCount = repliesContainer.querySelectorAll('.comment-with-replies').length;
+        viewBtn.innerHTML = `<span>View ${replyCount} ${replyCount === 1 ? 'reply' : 'replies'}</span> <span class="reply-count" style="background: #f0f0f0; padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 6px;">${replyCount}</span>`;
+    }
+}
+
+function showModalError(message) {
+    const modalCommentsList = document.querySelector('.modal-comments-list');
+    modalCommentsList.innerHTML = `
+        <div class="no-comments">
+            <div class="no-comments-icon">⚠️</div>
+            <div>${message}</div>
+            <div style="font-size: 13px; margin-top: 8px; opacity: 0.7;">Please try again later</div>
+        </div>
+    `;
+}
+
+function updateCommentCount(shoutoutId, increment) {
+    const commentBtn = document.querySelector(`.instagram-comment-btn[onclick*="${shoutoutId}"] .comment-count`);
+    if (commentBtn) {
+        let currentCount = parseInt(commentBtn.textContent) || 0;
+        currentCount += increment;
+        commentBtn.textContent = currentCount;
+    }
+}
+
+function closeInstagramComments() {
+    const modal = document.getElementById('instagramModal');
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+    currentModalShoutoutId = null;
+}
+
+// Close modal when clicking outside
+document.getElementById('instagramModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeInstagramComments();
+    }
+});
+
+// Close with Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('instagramModal').classList.contains('active')) {
+        closeInstagramComments();
+    }
+});
+
+// Add the comment heart animation CSS
+const commentHeartStyle = document.createElement('style');
+commentHeartStyle.textContent = `
+    .comment-heart-animation {
+        position: absolute;
+        font-size: 40px;
+        opacity: 0;
+        pointer-events: none;
+        animation: commentHeartPop 0.6s ease;
+        color: #ff385c;
+        z-index: 1000;
+    }
+    
+    @keyframes commentHeartPop {
+        0% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+        }
+        50% {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(1);
+        }
+    }
+    
+    .comment-like-btn {
+        background: none;
+        border: none;
+        color: #8e8e8e;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .comment-like-btn:hover {
+        color: #ff385c;
+        background: rgba(255, 56, 92, 0.1);
+    }
+    
+    .comment-like-btn.liked {
+        color: #ff385c;
+        font-weight: 600;
+    }
+    
+    .comment-likes-count {
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .comment-likes-count:hover {
+        background: rgba(255, 56, 92, 0.2) !important;
+    }
+`;
+document.head.appendChild(commentHeartStyle);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BragBoard - Activity Timeline</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Professional Color Palette */
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --primary-light: #e0e7ff;
+            --secondary: #f8fafc;
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #1e293b;
+            --dark-gray: #334155;
+            --gray: #64748b;
+            --light-gray: #e2e8f0;
+            --light: #f8fafc;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 6px 12px -2px rgba(0, 0, 0, 0.1), 0 3px 6px -1px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+            
+            /* Border Radius */
+            --radius-sm: 6px;
+            --radius: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+            
+            /* Transitions */
+            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Spacing */
+            --space-xs: 0.5rem;
+            --space-sm: 0.75rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+            background: var(--light);
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--light-gray);
+            padding: var(--space-xl) 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: 0 var(--space-lg) var(--space-xl);
+            border-bottom: 1px solid var(--light-gray);
+            margin-bottom: var(--space-lg);
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 800;
+            box-shadow: var(--shadow);
+        }
+
+        .logo-text h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-text span {
+            font-size: 0.875rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .user-profile-sidebar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md) var(--space-lg);
+            margin: 0 var(--space-lg) var(--space-lg);
+            border-radius: var(--radius);
+            background: var(--light);
+            border: 1px solid var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-profile-sidebar:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--dark);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 0 var(--space-lg);
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-xs);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-md);
+            text-decoration: none;
+            color: var(--gray);
+            border-radius: var(--radius);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-link.active:hover {
+            transform: translateX(4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--space-xl);
+            max-width: 1200px;
+        }
+
+        /* Header */
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-2xl);
+            padding-bottom: var(--space-lg);
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .header-title h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: var(--space-xs);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-title p {
+            color: var(--gray);
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: var(--radius);
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            gap: 0.5rem;
+        }
+
+        /* Professional Timeline */
+        .timeline-container {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: var(--space-xl);
+            box-shadow: var(--shadow-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 40px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, 
+                transparent 0%,
+                var(--primary-light) 10%,
+                var(--primary) 50%,
+                var(--primary-light) 90%,
+                transparent 100%);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--space-xl);
+            padding-left: 100px;
+            opacity: 0;
+            animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .timeline-item:nth-child(odd) {
+            animation-delay: 0.1s;
+        }
+
+        .timeline-item:nth-child(even) {
+            animation-delay: 0.2s;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 28px;
+            top: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .timeline-icon i {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .timeline-icon::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .timeline-item:hover .timeline-icon {
+            transform: scale(1.1);
+            border-color: var(--primary-dark);
+        }
+
+        .timeline-item:hover .timeline-icon::after {
+            opacity: 0.3;
+            transform: scale(2);
+        }
+
+        .timeline-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            box-shadow: var(--shadow);
+            border-left: 0;
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, var(--primary), var(--accent));
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .timeline-item:hover .timeline-content::before {
+            opacity: 1;
+        }
+
+        .timeline-content:hover {
+            transform: translateX(8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-light);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: var(--space-sm);
+        }
+
+        .timeline-title {
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 1.1rem;
+        }
+
+        .timeline-time {
+            color: var(--gray);
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--light);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-full);
+            font-weight: 500;
+        }
+
+        .timeline-message {
+            color: var(--dark-gray);
+            line-height: 1.7;
+            margin-bottom: var(--space-sm);
+            font-size: 0.95rem;
+            padding: var(--space-sm) 0;
+        }
+
+        .timeline-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: var(--space-sm);
+            border-top: 1px solid var(--light-gray);
+            margin-top: var(--space-sm);
+        }
+
+        .timeline-footer > div:first-child {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-style: italic;
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--light);
+            border-radius: var(--radius);
+            border-left: 3px solid var(--accent);
+            flex: 1;
+            margin-right: var(--space-md);
+        }
+
+        .timeline-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* Activity Type Colors */
+        .timeline-item[data-type="shoutout_sent"] .timeline-icon {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary-light), white);
+        }
+
+        .timeline-item[data-type="shoutout_received"] .timeline-icon {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, #d1fae5, white);
+        }
+
+        .timeline-item[data-type="reaction_given"] .timeline-icon {
+            border-color: var(--danger);
+            background: linear-gradient(135deg, #fee2e2, white);
+        }
+
+        /* Empty State */
+        .empty-timeline {
+            text-align: center;
+            padding: var(--space-2xl) var(--space-xl);
+            color: var(--gray);
+            background: linear-gradient(135deg, var(--light), white);
+            border-radius: var(--radius-xl);
+            border: 2px dashed var(--light-gray);
+        }
+
+        .empty-timeline i {
+            font-size: 5rem;
+            margin-bottom: var(--space-lg);
+            color: var(--primary-light);
+            opacity: 0.5;
+        }
+
+        .empty-timeline h3 {
+            font-size: 1.75rem;
+            margin-bottom: var(--space-sm);
+            color: var(--dark);
+            font-weight: 700;
+        }
+
+        .empty-timeline p {
+            font-size: 1.125rem;
+            max-width: 500px;
+            margin: 0 auto var(--space-xl);
+            color: var(--gray);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            
+            .main-content {
+                margin-left: 240px;
+                padding: var(--space-lg);
+            }
+            
+            .timeline::before {
+                left: 32px;
+            }
+            
+            .timeline-item {
+                padding-left: 80px;
+            }
+            
+            .timeline-icon {
+                left: 20px;
+                width: 36px;
+                height: 36px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: var(--space-lg);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: var(--space-lg);
+            }
+            
+            .profile-header {
+                flex-direction: column;
+                gap: var(--space-lg);
+            }
+            
+            .timeline::before {
+                left: 24px;
+            }
+            
+            .timeline-item {
+                padding-left: 60px;
+            }
+            
+            .timeline-icon {
+                left: 12px;
+                width: 32px;
+                height: 32px;
+            }
+            
+            .timeline-icon i {
+                font-size: 1rem;
+            }
+            
+            .timeline-footer {
+                flex-direction: column;
+                gap: var(--space-sm);
+                align-items: stretch;
+            }
+            
+            .timeline-footer > div:first-child {
+                margin-right: 0;
+                margin-bottom: var(--space-sm);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .timeline-container {
+                padding: var(--space-md);
+            }
+            
+            .timeline-content {
+                padding: var(--space-md);
+            }
+            
+            .timeline-header {
+                flex-direction: column;
+                gap: var(--space-sm);
+                align-items: flex-start;
+            }
+            
+            .timeline-title {
+                font-size: 1rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading-shimmer {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+            100% {
+                background-position: 200% 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main Dashboard Layout -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">B</div>
+                <div class="logo-text">
+                    <h2>BragBoard</h2>
+                    <span>Employee Recognition</span>
+                </div>
+            </div>
+
+            <div class="user-profile-sidebar" onclick="window.location.href='{% url 'profile_page' %}'">
+                <div class="avatar">
+                    {% if user.profile_image %}
+                        <img src="{{ user.profile_image.url }}" alt="{{ user.get_full_name }}">
+                    {% else %}
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    <h4>{{ user.get_full_name|default:user.email }}</h4>
+                    <span class="badge">{{ user.role|title }}</span>
+                </div>
+            </div>
+
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="{% url 'dashboard' %}" class="nav-link">
+                            <i class="fas fa-home nav-icon"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'profile_page' %}" class="nav-link">
+                            <i class="fas fa-user nav-icon"></i>
+                            <span>My Profile</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'user_activity' %}" class="nav-link active">
+                            <i class="fas fa-history nav-icon"></i>
+                            <span>Activity</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Activity Header -->
+            <header class="profile-header">
+                <div class="header-title">
+                    <h1>Activity Timeline</h1>
+                    <p>Track your recognition journey in real-time</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="window.location.href='{% url 'profile_page' %}'">
+                        <i class="fas fa-arrow-left"></i>
+                        Back to Profile
+                    </button>
+                </div>
+            </header>
+
+            <!-- Timeline -->
+            <div class="timeline-container">
+                {% if activities %}
+                <div class="timeline">
+                    {% for activity in activities %}
+                    <div class="timeline-item" data-type="{{ activity.type }}">
+                        <div class="timeline-icon">
+                            {% if activity.type == 'shoutout_sent' %}
+                            <i class="fas fa-paper-plane"></i>
+                            {% elif activity.type == 'shoutout_received' %}
+                            <i class="fas fa-envelope-open"></i>
+                            {% elif activity.type == 'reaction_given' %}
+                            <i class="fas fa-heart"></i>
+                            {% endif %}
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">
+                                    {% if activity.type == 'shoutout_sent' %}
+                                    <i class="fas fa-paper-plane" style="color: var(--primary);"></i>
+                                    You sent a shout-out
+                                    {% elif activity.type == 'shoutout_received' %}
+                                    <i class="fas fa-envelope-open" style="color: var(--accent);"></i>
+                                    You received a shout-out
+                                    {% elif activity.type == 'reaction_given' %}
+                                    <i class="fas fa-heart" style="color: var(--danger);"></i>
+                                    You gave a reaction
+                                    {% endif %}
+                                </div>
+                                <div class="timeline-time">
+                                    <i class="far fa-clock"></i>
+                                    {{ activity.timestamp|timesince }} ago
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-message">
+                                {{ activity.message }}
+                            </div>
+                            
+                            {% if activity.shoutout %}
+                            <div class="timeline-footer">
+                                <div>
+                                    "{{ activity.shoutout.message|truncatechars:120 }}"
+                                </div>
+                                <div class="timeline-actions">
+                                    <button class="btn btn-primary btn-small" 
+                                            onclick="window.location.href='#'">
+                                        <i class="fas fa-eye"></i>
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-timeline">
+                    <i class="fas fa-history"></i>
+                    <h3>No Activity Yet</h3>
+                    <p>Your activity timeline will display here once you start sending or receiving shout-outs</p>
+                    <button class="btn btn-primary" onclick="window.location.href='{% url 'dashboard' %}'" style="margin-top: 1.5rem;">
+                        <i class="fas fa-bullhorn"></i>
+                        Send Your First Shout-Out
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Add subtle animations on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            // Initialize Intersection Observer for scroll animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            // Set animation to paused initially
+            timelineItems.forEach(item => {
+                item.style.animationPlayState = 'paused';
+                observer.observe(item);
+            });
+            
+            // Add hover effect to timeline icons
+            const timelineIcons = document.querySelectorAll('.timeline-icon');
+            timelineIcons.forEach(icon => {
+                icon.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.1) rotate(5deg)';
+                });
+                icon.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1) rotate(0deg)';
+                });
+            });
+            
+            // Add click effect to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('mousedown', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+                button.addEventListener('mouseup', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

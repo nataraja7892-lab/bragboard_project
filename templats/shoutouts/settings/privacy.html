@@ -1,0 +1,114 @@
+{% extends "shoutouts/settings/settings.html" %}
+
+{% block settings_content %}
+<div class="settings-content-header">
+    <h2>🔒 Privacy Settings</h2>
+    <p>Control your privacy and data sharing preferences</p>
+</div>
+
+<form method="POST" class="settings-form">
+    {% csrf_token %}
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>👤</span>
+            Profile Visibility
+        </div>
+        
+        <div class="radio-group">
+            {% for radio in form.profile_visibility %}
+            <label class="radio-label">
+                {{ radio.tag }}
+                <div>
+                    <div style="font-weight: 600;">
+                        {% if radio.choice_label == 'public' %}🌍 Public
+                        {% elif radio.choice_label == 'team' %}👥 Team Only
+                        {% else %}🔒 Private{% endif %}
+                    </div>
+                    <div style="font-size: 13px; color: #666;">
+                        {% if radio.choice_label == 'public' %}Everyone can see your profile
+                        {% elif radio.choice_label == 'team' %}Only team members can see your profile
+                        {% else %}Only you can see your profile{% endif %}
+                    </div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📱</span>
+            Activity & Sharing
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.show_email }}
+                <div>
+                    <div style="font-weight: 600;">Show Email Address</div>
+                    <div style="font-size: 13px; color: #666;">Display your email on your public profile</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.show_activity }}
+                <div>
+                    <div style="font-weight: 600;">Show Activity Status</div>
+                    <div style="font-size: 13px; color: #666;">Let others see when you're active</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <div class="checkbox-label">
+                {{ form.allow_tagging }}
+                <div>
+                    <div style="font-weight: 600;">Allow Tagging</div>
+                    <div style="font-size: 13px; color: #666;">Allow others to tag you in posts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="form-section-title">
+            <span>📊</span>
+            Data Sharing
+        </div>
+        
+        <div class="radio-group">
+            {% for radio in form.data_sharing %}
+            <label class="radio-label">
+                {{ radio.tag }}
+                <div>
+                    <div style="font-weight: 600;">
+                        {% if radio.choice_label == 'none' %}🚫 Do Not Share
+                        {% elif radio.choice_label == 'anonymous' %}👤 Anonymous Only
+                        {% else %}✨ Improve Product{% endif %}
+                    </div>
+                    <div style="font-size: 13px; color: #666;">
+                        {% if radio.choice_label == 'none' %}Do not share any usage data
+                        {% elif radio.choice_label == 'anonymous' %}Share anonymous usage data only
+                        {% else %}Share data to help improve the product{% endif %}
+                    </div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <span>💾</span>
+            Save Privacy Settings
+        </button>
+        <a href="{% url 'settings' %}" class="btn btn-secondary">
+            <span>←</span>
+            Cancel
+        </a>
+    </div>
+</form>
+{% endblock %}

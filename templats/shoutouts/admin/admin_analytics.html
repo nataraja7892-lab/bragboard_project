@@ -1,0 +1,486 @@
+<!-- templates/admin_analytics.html - COMPLETE FIXED VERSION -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - BragBoard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_users' %}" class="hover:text-blue-200">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="{% url 'admin_shoutouts' %}" class="hover:text-blue-200">
+                    <i class="fas fa-bullhorn"></i> Shoutouts
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{% url 'admin_analytics' %}" class="font-bold hover:text-blue-200">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{% url 'admin_moderation' %}" class="hover:text-blue-200">
+                    <i class="fas fa-shield-alt"></i> Moderation
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-chart-line mr-2"></i>Analytics Dashboard
+                    </h2>
+                    <p class="text-gray-600">Track system performance and user engagement</p>
+                </div>
+                <div class="flex space-x-4">
+                    <div class="bg-white border border-gray-300 rounded-lg px-4 py-2">
+                        <select id="period-select" class="outline-none">
+                            <option value="day" {% if period == 'day' %}selected{% endif %}>Last 24 Hours</option>
+                            <option value="week" {% if period == 'week' %}selected{% endif %}>Last 7 Days</option>
+                            <option value="month" {% if period == 'month' %}selected{% endif %}>Last 30 Days</option>
+                        </select>
+                    </div>
+                    <div class="text-sm text-gray-500 self-end">
+                        {{ start_date|date:"M d" }} - {{ end_date|date:"M d, Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Users</p>
+                        <h3 class="text-3xl font-bold text-gray-800">{{ total_users_sum|default:0 }}</h3>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">
+                        <span class="font-semibold">{{ total_users_sum|default:0 }}</span> new users this period
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Shoutouts</p>
+                        <h3 class="text-3xl font-bold text-gray-800">{{ total_shoutouts_sum|default:0 }}</h3>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-bullhorn text-green-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">
+                        <span class="font-semibold">{{ total_shoutouts_sum|default:0 }}</span> this period
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-500">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Engagement</p>
+                        <h3 class="text-3xl font-bold text-gray-800">{{ total_reactions_sum|add:total_comments_sum|default:0 }}</h3>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <i class="fas fa-heart text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">
+                        <span class="font-semibold">{{ total_reactions_sum|default:0 }}</span> reactions + 
+                        <span class="font-semibold">{{ total_comments_sum|default:0 }}</span> comments
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-500 text-sm">Engagement Rate</p>
+                        {% if total_users_sum > 0 %}
+                            {% with engagement_rate=total_reactions_sum|add:total_comments_sum|divisibleby:total_users_sum %}
+                            <h3 class="text-3xl font-bold text-gray-800">{{ engagement_rate|default:0 }}</h3>
+                            {% endwith %}
+                        {% else %}
+                        <h3 class="text-3xl font-bold text-gray-800">0</h3>
+                        {% endif %}
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fas fa-percentage text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm text-gray-600">
+                        Reactions + Comments per user
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Activity Over Time -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-chart-area mr-2"></i>Activity Over Time
+                    </h3>
+                    <div class="text-sm text-gray-500">
+                        {{ period|title }} Overview
+                    </div>
+                </div>
+                <div class="h-80">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Department Distribution -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-building mr-2"></i>Department Distribution
+                    </h3>
+                    <div class="text-sm text-gray-500">
+                        Top 10 Departments
+                    </div>
+                </div>
+                <div class="h-80">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Hourly Activity -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-clock mr-2"></i>Hourly Activity Pattern
+                    </h3>
+                    <div class="text-sm text-gray-500">
+                        24-hour distribution
+                    </div>
+                </div>
+                <div class="h-80">
+                    <canvas id="hourlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Performers -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-trophy mr-2"></i>Top Performers
+                    </h3>
+                    <div class="text-sm text-gray-500">
+                        Most active users
+                    </div>
+                </div>
+                <div class="space-y-4 max-h-80 overflow-y-auto">
+                    {% for user_data in top_users %}
+                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg">
+                        <div class="flex items-center">
+                            <div class="mr-3 text-gray-500 font-bold">
+                                #{{ forloop.counter }}
+                            </div>
+                            <div class="bg-blue-100 p-2 rounded-full mr-3">
+                                <i class="fas fa-user text-blue-600"></i>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-800">{{ user_data.user.get_full_name|default:user_data.user.email }}</p>
+                                <p class="text-xs text-gray-500">{{ user_data.user.department|default:"No Department" }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex space-x-4">
+                                <div class="text-center">
+                                    <p class="text-lg font-bold text-blue-600">{{ user_data.shoutouts_sent|default:0 }}</p>
+                                    <p class="text-xs text-gray-500">Sent</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-lg font-bold text-green-600">{{ user_data.shoutouts_received|default:0 }}</p>
+                                    <p class="text-xs text-gray-500">Received</p>
+                                </div>
+                            </div>
+                            <div class="text-xs text-gray-500 mt-1">
+                                {% with total=user_data.shoutouts_sent|add:user_data.shoutouts_received %}
+                                {{ total|default:0 }} total
+                                {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-6 text-gray-500">
+                        <i class="fas fa-user-slash text-3xl mb-2"></i>
+                        <p>No user data available.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Metrics -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-chart-bar mr-2"></i>Detailed Metrics
+            </h3>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Avg. Daily Shoutouts</p>
+                    <p class="text-2xl font-bold text-blue-600">
+                        {{ avg_daily_shoutouts|default:"0" }}
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Peak Activity Hour</p>
+                    <p class="text-2xl font-bold text-green-600">
+                        {{ peak_hour }}:00
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Most Active Dept</p>
+                    <p class="text-2xl font-bold text-purple-600" title="{{ most_active_dept }}">
+                        {{ most_active_dept|truncatechars:15|default:"N/A" }}
+                    </p>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-sm text-gray-500">Growth Rate</p>
+                    <p class="text-2xl font-bold {% if growth_rate > 0 %}text-green-600{% elif growth_rate < 0 %}text-red-600{% else %}text-gray-600{% endif %}">
+                        {{ growth_rate|default:"0" }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-download mr-2"></i>Export Data
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <a href="{% url 'admin_export_data' %}?type=users" 
+                   class="bg-blue-50 border border-blue-200 rounded-lg p-6 text-center hover:bg-blue-100 transition">
+                    <i class="fas fa-users text-blue-600 text-3xl mb-3"></i>
+                    <p class="font-semibold text-blue-700">Export Users</p>
+                    <p class="text-sm text-blue-600 mt-1">CSV format with all user data</p>
+                </a>
+                
+                <a href="{% url 'admin_export_data' %}?type=shoutouts" 
+                   class="bg-green-50 border border-green-200 rounded-lg p-6 text-center hover:bg-green-100 transition">
+                    <i class="fas fa-bullhorn text-green-600 text-3xl mb-3"></i>
+                    <p class="font-semibold text-green-700">Export Shoutouts</p>
+                    <p class="text-sm text-green-600 mt-1">All shoutouts with details</p>
+                </a>
+                
+                <a href="{% url 'admin_export_data' %}?type=reports" 
+                   class="bg-red-50 border border-red-200 rounded-lg p-6 text-center hover:bg-red-100 transition">
+                    <i class="fas fa-flag text-red-600 text-3xl mb-3"></i>
+                    <p class="font-semibold text-red-700">Export Reports</p>
+                    <p class="text-sm text-red-600 mt-1">All moderation reports</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+                <span class="mx-2">•</span>
+                Data updated: {% now "F j, Y, g:i a" %}
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Period selector
+        document.getElementById('period-select').addEventListener('change', function(e) {
+            window.location.href = `?period=${e.target.value}`;
+        });
+
+        // Activity Over Time Chart
+        const activityCtx = document.getElementById('activityChart').getContext('2d');
+        const activityChart = new Chart(activityCtx, {
+            type: 'line',
+            data: {
+                labels: JSON.parse('{{ dates|safe }}'),
+                datasets: [
+                    {
+                        label: 'Shoutouts',
+                        data: JSON.parse('{{ shoutout_counts|safe }}'),
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Users',
+                        data: JSON.parse('{{ user_counts|safe }}'),
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Reactions',
+                        data: JSON.parse('{{ reaction_counts|safe }}'),
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Comments',
+                        data: JSON.parse('{{ comment_counts|safe }}'),
+                        borderColor: '#F59E0B',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Department Distribution Chart
+        const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+        const departmentChart = new Chart(departmentCtx, {
+            type: 'bar',
+            data: {
+                labels: JSON.parse('{{ departments|safe }}'),
+                datasets: [
+                    {
+                        label: 'Users',
+                        data: JSON.parse('{{ department_user_counts|safe }}'),
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        borderColor: '#3B82F6',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Shoutouts',
+                        data: JSON.parse('{{ department_shoutout_counts|safe }}'),
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: '#10B981',
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Hourly Activity Chart
+        const hourlyCtx = document.getElementById('hourlyChart').getContext('2d');
+        const hourlyChart = new Chart(hourlyCtx, {
+            type: 'line',
+            data: {
+                labels: JSON.parse('{{ hours|safe }}'),
+                datasets: [{
+                    label: 'Shoutouts per Hour',
+                    data: JSON.parse('{{ hourly_counts|safe }}'),
+                    borderColor: '#EC4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            drawBorder: false
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+/* Custom styles for ShoutOut app */
+
+:root {
+    --primary-color: #4361ee;
+    --secondary-color: #3a0ca3;
+    --success-color: #4cc9f0;
+    --danger-color: #f72585;
+    --light-color: #f8f9fa;
+    --dark-color: #212529;
+    --border-radius: 12px;
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background-color: #f5f7fb;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Shoutout Card */
+.shoutout-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    border: none;
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.shoutout-header {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem 1.5rem 0.5rem;
+}
+
+.shoutout-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 15px;
+    border: 3px solid var(--primary-color);
+}
+
+.shoutout-user-info h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+.shoutout-user-info p {
+    margin: 0;
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.shoutout-content {
+    padding: 1rem 1.5rem;
+}
+
+.shoutout-message {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.shoutout-image {
+    max-width: 100%;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.shoutout-image:hover {
+    transform: scale(1.02);
+}
+
+/* Reaction buttons */
+.reaction-buttons {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #e9ecef;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.reaction-btn {
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+}
+
+.reaction-btn:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+
+.reaction-btn.active {
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.reaction-btn.like.active {
+    color: #3b82f6;
+}
+
+.reaction-btn.heart.active {
+    color: var(--danger-color);
+}
+
+.reaction-btn.clap.active {
+    color: #f59e0b;
+}
+
+.reaction-count {
+    margin-left: 5px;
+    font-weight: 600;
+}
+
+/* Recipients section */
+.recipients-section {
+    padding: 1.5rem;
+}
+
+.recipients-title {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: var(--secondary-color);
+    font-weight: 600;
+}
+
+.recipients-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.recipient-card {
+    display: flex;
+    align-items: center;
+    background-color: #f8f9fa;
+    padding: 10px 15px;
+    border-radius: 30px;
+    border: 1px solid #e9ecef;
+    transition: all 0.2s;
+}
+
+.recipient-card:hover {
+    background-color: #e9ecef;
+    transform: translateY(-2px);
+}
+
+.recipient-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    border: 2px solid var(--success-color);
+}
+
+.recipient-username {
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Comments section */
+.comments-section {
+    padding: 1.5rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.comments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.comments-title {
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+    font-weight: 600;
+    margin: 0;
+}
+
+.comments-count {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.comments-list {
+    margin-top: 1.5rem;
+}
+
+.comment-form {
+    margin-top: 1.5rem;
+}
+
+/* Back button */
+.back-btn {
+    margin-bottom: 1.5rem;
+    color: var(--primary-color);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    color: var(--secondary-color);
+    transform: translateX(-3px);
+}
+
+/* Modal for image view */
+.image-modal .modal-content {
+    border-radius: var(--border-radius);
+    overflow: hidden;
+}
+
+.image-modal-img {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .shoutout-header {
+        padding: 1rem 1rem 0.5rem;
+    }
+    
+    .shoutout-content, .recipients-section, .comments-section {
+        padding: 1rem;
+    }
+    
+    .reaction-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .reaction-btn {
+        justify-content: center;
+    }
+}

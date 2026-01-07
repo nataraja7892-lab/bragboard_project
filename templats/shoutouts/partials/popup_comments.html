@@ -1,0 +1,21 @@
+{% for c in shoutout.comments.all %}
+<div class="popup-comment">
+    
+    <strong>{{ c.user.username }}</strong>
+    <p>{{ c.text }}</p>
+    <small>{{ c.created_at|timesince }} ago</small>
+
+    <div>
+          <a href="#" class="reply-button" data-id="{{ c.id }}">Reply</a>
+    </div>
+
+    {% for reply in c.replies.all %}
+        <div style="margin-left:20px; padding:5px;">
+            <strong>{{ reply.user.username }}</strong>
+            <p>{{ reply.text }}</p>
+            <small>{{ reply.created_at|timesince }} ago</small>
+        </div>
+    {% endfor %}
+
+</div>
+{% endfor %}

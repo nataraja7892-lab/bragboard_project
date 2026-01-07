@@ -1,0 +1,56 @@
+<div class="comments" 
+     data-comment-id="{{ c.id }}"
+     style="margin-left: {{ level|default:0 }}px; padding:8px;">
+
+    <!-- Username + Comment -->
+    <strong>{{ c.user.username }}</strong>: 
+    <span class="comment-text">{{ c.text }}</span>
+
+    <small style="color:#777;">• {{ c.created_at|timesince }} ago</small>
+
+    <br>
+
+    <!-- Reply button -->
+    <a href="#" class="reply-button" data-id="{{ c.id }}">Reply</a>
+
+
+    <!-- -------------------------
+         COMMENT ACTIONS 
+         ------------------------- -->
+    {% if c.user == request.user or c.shoutout.sender == request.user %}
+    <span class="comment-actions" style="margin-left:10px;">
+
+        {% if c.user == request.user %}
+        <!-- EDIT allowed only for comment owner -->
+        <a href="#" class="edit-comment" data-id="{{ c.id }}">Edit</a> |
+        {% endif %}
+
+        <!-- DELETE allowed for comment owner OR shoutout owner -->
+        <a href="#" class="delete-comment" data-id="{{ c.id }}">Delete</a>
+
+    </span>
+    {% endif %}
+
+
+    <!-- -------------------------
+         REPLY FORM (AJAX, no reload)
+         ------------------------- -->
+    <form class="reply-form"
+          data-parent-id="{{ c.id }}"
+          data-shout-id="{{ c.shoutout.id }}"
+          style="display:none; margin-top:5px;">
+
+        {% csrf_token %}
+        <input type="text" name="comment" placeholder="Write a reply..." style="width:70%;">
+        <button type="submit">Reply</button>
+    </form>
+
+
+    <!-- -------------------------
+         RENDER CHILD REPLIES
+         ------------------------- -->
+    {% for reply in c.replies.all %}
+        {% include "shoutouts/partials/comment_item.html" with c=reply level=20 %}
+    {% endfor %}
+
+</div>

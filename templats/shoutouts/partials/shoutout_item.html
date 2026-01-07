@@ -1,0 +1,186 @@
+<div class="card" data-shout-id="{{ s.id }}">
+  <div class="card-header">
+    <!-- Make profile image clickable -->
+    <a href="{% url 'user_profile' s.sender.id %}" style="text-decoration: none; display: inline-block;">
+        {% if s.sender.profile_image %}
+            <img src="{{ s.sender.profile_image.url }}" 
+                 alt="{{ s.sender.username }}"
+                 style="cursor: pointer; transition: transform 0.3s ease;"
+                 onmouseover="this.style.transform='scale(1.1)'"
+                 onmouseout="this.style.transform='scale(1)'">
+        {% else %}
+            <img src="/static/default-avatar.png" 
+                 alt="Default Avatar"
+                 style="cursor: pointer; transition: transform 0.3s ease;"
+                 onmouseover="this.style.transform='scale(1.1)'"
+                 onmouseout="this.style.transform='scale(1)'">
+        {% endif %}
+    </a>
+    
+    <div class="card-header-content">
+        <!-- Make username clickable too -->
+        <a href="{% url 'user_profile' s.sender.id %}" 
+           style="text-decoration: none; color: inherit; display: block;">
+            <div class="card-header-username">{{ s.sender.username|default:s.sender.email }}</div>
+        </a>
+        <div class="card-header-time">{{ s.created_at|timesince }} ago</div>
+    </div>
+  </div>
+
+  <div class="recipients">
+      <span>To:</span>
+      {% for r in s.recipients.all %}
+          <!-- Make recipient names clickable too -->
+          <a href="{% url 'user_profile' r.recipient.id %}" 
+             style="text-decoration: none; color: #4c6ef5; font-weight: 500;">
+              {{ r.recipient.username|default:r.recipient.email }}
+          </a>{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+  </div>
+
+  <div class="card-message">{{ s.message }}</div>
+
+  {% if s.image %}
+  <div class="card-image">
+      <img src="{{ s.image.url }}" alt="Shoutout Image">
+  </div>
+  {% endif %}
+
+  <!-- REACTIONS SECTION -->
+  <div class="reactions">
+    <div class="reactions-container">
+        <!-- LIKE -->
+        <div class="reaction-row">
+            <a href="#"
+               class="react"
+               data-id="{{ s.id }}"
+               data-emoji="👍">
+               👍 <span class="count">{{ s.likes }}</span>
+            </a>
+            <button type="button" onclick="loadReactors('{{ s.id }}','👍', this)">View</button>
+        </div>
+
+        <!-- HEART -->
+        <div class="reaction-row">
+            <a href="#"
+               class="react"
+               data-id="{{ s.id }}"
+               data-emoji="❤️">
+               ❤️ <span class="count">{{ s.hearts }}</span>
+            </a>
+            <button type="button" onclick="loadReactors('{{ s.id }}','❤️', this)">View</button>
+        </div>
+
+        <!-- PARTY -->
+        <div class="reaction-row">
+            <a href="#"
+               class="react"
+               data-id="{{ s.id }}"
+               data-emoji="🎉">
+               🎉 <span class="count">{{ s.party }}</span>
+            </a>
+            <button type="button" onclick="loadReactors('{{ s.id }}','🎉', this)">View</button>
+        </div>
+
+        <!-- CLAP -->
+        <div class="reaction-row">
+            <a href="#"
+               class="react"
+               data-id="{{ s.id }}"
+               data-emoji="👏">
+               👏 <span class="count">{{ s.claps }}</span>
+            </a>
+            <button type="button" onclick="loadReactors('{{ s.id }}','👏', this)">View</button>
+        </div>
+    </div>
+
+    <div class="reactor-list" style="display:none;"></div>
+  </div>
+
+  <!-- INSTAGRAM-STYLE COMMENT BUTTON -->
+  <button class="instagram-comment-btn" onclick="openInstagramComments('{{ s.id }}')">
+    💬 Comment
+    {% if s.comments.count > 0 %}
+      <span class="comment-count">{{ s.comments.count }}</span>
+    {% endif %}
+  </button>
+
+  <!-- ACTION LINKS - Edit, Delete, Report -->
+  <div class="action-links">
+    {% if s.sender == request.user %}
+    <!-- Edit button for shoutout owner -->
+    <a href="{% url 'edit_shoutout' s.id %}" class="edit-link" target="_blank">
+        <span>✏️</span>
+        Edit
+    </a>
+    
+    <!-- Delete button for shoutout owner -->
+    <a href="#" class="delete-link" onclick="showDeleteModal({{ s.id }}, '{{ s.message|truncatechars:50|escapejs }}')">
+        <span>🗑️</span>
+        Delete
+    </a>
+    {% endif %}
+    
+    <!-- REPORT BUTTON - Visible to everyone except the shoutout owner -->
+    {% if s.sender != request.user %}
+    <a href="#" class="report-link" onclick="showReportModal({{ s.id }})">
+        <span>🚩</span>
+        Report
+    </a>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- REPORT MODAL (Add this at the end of your template) -->
+<div id="reportModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <span class="close" onclick="closeReportModal()">&times;</span>
+    <h3>Report Shoutout</h3>
+    <p>Please select a reason for reporting this content:</p>
+    
+    <form id="reportForm" method="POST" action="{% url 'create_report' %}">
+      {% csrf_token %}
+      <input type="hidden" id="reportShoutoutId" name="shoutout_id">
+      
+      <div class="report-reasons">
+        <label>
+          <input type="radio" name="reason" value="inappropriate" required>
+          <span class="reason-label">🚫 Inappropriate Content</span>
+          <p class="reason-desc">Content that is offensive, explicit, or inappropriate</p>
+        </label>
+        
+        <label>
+          <input type="radio" name="reason" value="spam">
+          <span class="reason-label">📧 Spam</span>
+          <p class="reason-desc">Unwanted or repetitive content</p>
+        </label>
+        
+        <label>
+          <input type="radio" name="reason" value="harassment">
+          <span class="reason-label">⚠️ Harassment</span>
+          <p class="reason-desc">Bullying, threats, or targeted harassment</p>
+        </label>
+        
+        <label>
+          <input type="radio" name="reason" value="other">
+          <span class="reason-label">❓ Other</span>
+          <p class="reason-desc">Another reason not listed here</p>
+        </label>
+      </div>
+      
+      <div class="form-group">
+        <label for="reportDetails">Additional Details (Optional):</label>
+        <textarea id="reportDetails" name="details" 
+                  placeholder="Please provide more details about your report..."
+                  rows="3"></textarea>
+      </div>
+      
+      <div class="modal-buttons">
+        <button type="button" class="btn-cancel" onclick="closeReportModal()">Cancel</button>
+        <button type="submit" class="btn-report">Submit Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+
+    <style>
+        body {
+            background: #f1f3f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            padding: 35px;
+            width: 420px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h2 { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            color: #333;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4c6ef5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover { 
+            background: #3b5bdb; 
+            transition: 0.3s;
+        }
+        .msg { 
+            color: red; 
+            text-align: center; 
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .error-box {
+            background: #ffe3e3;
+            color: #c92a2a;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #fa5252;
+            font-size: 14px;
+        }
+        .error-box ul {
+            padding-left: 18px;
+            margin: 0;
+        }
+        a { 
+            display: block; 
+            text-align: center; 
+            margin-top: 15px; 
+            color: #4c6ef5;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+        .optional {
+            color: #666;
+            font-weight: normal;
+            font-size: 12px;
+        }
+        .file-input-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            font-size: 14px;
+        }
+        .file-input-label .optional {
+            display: block;
+            font-weight: normal;
+            color: #666;
+            margin-top: 2px;
+        }
+        input[type="file"] {
+            padding: 8px;
+            border: 1px dashed #ccc;
+            background: #f9f9f9;
+            cursor: pointer;
+        }
+        input[type="file"]:hover {
+            background: #f0f0f0;
+        }
+        .password-note {
+            font-size: 12px;
+            color: #666;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Create Account</h2>
+
+    {% if message %}
+        <p class="msg">{{ message }}</p>
+    {% endif %}
+
+    {% if errors %}
+        <div class="error-box">
+            <ul>
+            {% for field, error_list in errors.items %}
+                {% for error in error_list %}
+                    <li><strong>{{ field }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Basic Information -->
+        <div class="form-group">
+            <label for="first_name">First Name <span class="optional">(Required)</span></label>
+            <input type="text" name="first_name" id="first_name" placeholder="Enter your first name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="last_name">Last Name <span class="optional">(Required)</span></label>
+            <input type="text" name="last_name" id="last_name" placeholder="Enter your last name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address <span class="optional">(Required)</span></label>
+            <input type="email" name="email" id="email" placeholder="Enter your email address" required>
+        </div>
+
+        <div class="form-group">
+            <label for="username">Username <span class="optional">(Required)</span></label>
+            <input type="text" name="username" id="username" placeholder="Choose a username" required>
+        </div>
+
+        <!-- Profile Image -->
+        <div class="form-group">
+            <label class="file-input-label">
+                Profile Picture
+                <span class="optional">Optional - JPG, PNG, or GIF (Max 5MB)</span>
+            </label>
+            <input type="file" name="profile_image" id="profile_image" accept="image/*">
+        </div>
+
+        <!-- Professional Information -->
+        <div class="form-group">
+            <label for="department">Department <span class="optional">(Required)</span></label>
+            <input type="text" name="department" id="department" placeholder="e.g., Engineering, Sales, HR" required>
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role <span class="optional">(Required)</span></label>
+            <select name="role" id="role" required>
+                <option value="">Select your role</option>
+                <option value="employee">Employee</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="job_title">Job Title <span class="optional">(Optional)</span></label>
+            <input type="text" name="job_title" id="job_title" placeholder="e.g., Software Engineer, Sales Manager">
+        </div>
+
+        <!-- Contact Information -->
+        <div class="form-group">
+            <label for="phone">Phone Number <span class="optional">(Optional)</span></label>
+            <input type="tel" name="phone" id="phone" placeholder="e.g., +1 (555) 123-4567">
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location <span class="optional">(Optional)</span></label>
+            <input type="text" name="location" id="location" placeholder="e.g., New York, USA">
+        </div>
+
+        <!-- Bio -->
+        <div class="form-group">
+            <label for="bio">Bio <span class="optional">(Optional - Tell us about yourself)</span></label>
+            <textarea name="bio" id="bio" placeholder="Write a short bio about yourself, your experience, and interests..."></textarea>
+        </div>
+
+        <!-- Skills -->
+        <div class="form-group">
+            <label for="skills">Skills <span class="optional">(Optional - Separate with commas)</span></label>
+            <input type="text" name="skills" id="skills" placeholder="e.g., Python, Django, React, Project Management">
+        </div>
+
+        <!-- Passwords -->
+        <div class="form-group">
+            <label for="password1">Password <span class="optional">(Required)</span></label>
+            <input type="password" name="password1" id="password1" placeholder="Create a strong password" required>
+            <p class="password-note">Use at least 8 characters with letters and numbers</p>
+        </div>
+
+        <div class="form-group">
+            <label for="password2">Confirm Password <span class="optional">(Required)</span></label>
+            <input type="password" name="password2" id="password2" placeholder="Re-enter your password" required>
+        </div>
+
+        <!-- DEBUG BLOCK - remove once fixed -->
+        {% if debug_info %}
+          <hr style="margin:16px 0">
+          <div style="font-family:monospace; font-size:12px; color:#444; background:#fff8; padding:8px; border-radius:6px;">
+            <strong>DEBUG INFO</strong><br>
+            method: {{ debug_info.method }} <br>
+            session_verify_email: {{ debug_info.session_verify_email }} <br>
+            message_repr: {{ debug_info.message_repr }} <br>
+            form_bound: {{ debug_info.form_bound }} <br>
+            post_keys: {{ debug_info.post_keys }} <br>
+            <pre>form_errors: {{ debug_info.form_errors }}</pre>
+          </div>
+        {% endif %}
+        <!-- END DEBUG BLOCK -->
+
+        <button type="submit">Create Account</button>
+    </form>
+
+    <a href="{% url 'login' %}">Already have an account? Login here</a>
+</div>
+
+</body>
+</html>

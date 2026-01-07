@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BragBoard | Interactive Dashboard Demo</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== PROFESSIONAL COLOR PALETTE ===== */
+        :root {
+            /* Corporate Blue Theme */
+            --primary-blue: #0A66C2;
+            --primary-dark: #004182;
+            --primary-light: #3B8BEA;
+            
+            /* Accent Colors */
+            --accent-teal: #00B4A6;
+            --accent-gold: #FFB347;
+            --accent-coral: #FF6B6B;
+            
+            /* Neutral Colors */
+            --dark-charcoal: #1A1A1A;
+            --dark-gray: #2D3748;
+            --medium-gray: #718096;
+            --light-gray: #E2E8F0;
+            --off-white: #F7FAFC;
+            --pure-white: #FFFFFF;
+            
+            /* Dashboard Colors */
+            --success-green: #10B981;
+            --warning-amber: #F59E0B;
+            --info-blue: #3B82F6;
+            --error-red: #EF4444;
+            
+            /* Gradients */
+            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+            --gradient-success: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            
+            /* Effects */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.2);
+            --glass-bg: rgba(255, 255, 255, 0.92);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --border-radius: 12px;
+            --border-radius-lg: 20px;
+        }
+
+        /* ===== RESET & BASE STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            background-color: var(--off-white);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--dark-charcoal);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* ===== DASHBOARD DEMO MODAL ===== */
+        .demo-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 26, 26, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .demo-modal {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 60px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: var(--shadow-xl);
+            transform: scale(0.9) translateY(50px);
+            opacity: 0;
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .demo-modal-overlay.active .demo-modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .demo-close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            width: 44px;
+            height: 44px;
+            background: var(--off-white);
+            border: none;
+            border-radius: 12px;
+            color: var(--dark-gray);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-close-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .demo-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .demo-header p {
+            color: var(--medium-gray);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .demo-timer {
+            background: linear-gradient(135deg, var(--accent-teal), var(--primary-blue));
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .demo-timer h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .timer-display {
+            font-size: 3rem;
+            font-weight: 800;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+
+        .timer-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        .demo-access-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .demo-access-btn {
+            padding: 20px 40px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            transition: var(--transition);
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .demo-access-btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .demo-access-btn-secondary {
+            background: var(--off-white);
+            color: var(--dark-charcoal);
+            border: 2px solid var(--light-gray);
+        }
+
+        .demo-access-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .demo-access-btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+        }
+
+        .demo-access-btn-secondary:hover {
+            border-color: var(--primary-blue);
+            background: white;
+        }
+
+        /* ===== DASHBOARD INTERFACE ===== */
+        .dashboard-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--off-white);
+            z-index: 4000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            overflow-y: auto;
+        }
+
+        .dashboard-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            background: white;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--light-gray);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .dashboard-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .dashboard-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .dashboard-logo-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-blue);
+        }
+
+        .dashboard-timer {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--gradient-primary);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+        }
+
+        .dashboard-timer i {
+            font-size: 1.2rem;
+        }
+
+        .demo-end-btn {
+            padding: 12px 24px;
+            background: var(--accent-coral);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .demo-end-btn:hover {
+            background: #E91E63;
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Main Content */
+        .dashboard-main {
+            flex: 1;
+            padding: 40px 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        /* Dashboard Sidebar */
+        .dashboard-sidebar {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 1.1rem;
+            color: var(--dark-gray);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 12px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--medium-gray);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .sidebar-nav a:hover {
+            background: var(--off-white);
+            color: var(--primary-blue);
+        }
+
+        .sidebar-nav a.active {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .sidebar-nav a i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .quick-stats {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .quick-stats h4 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .dashboard-welcome {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .dashboard-welcome h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .dashboard-welcome p {
+            color: var(--medium-gray);
+            margin-bottom: 20px;
+        }
+
+        .welcome-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        /* Dashboard Metrics */
+        .dashboard-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .metric-card.recognition::before {
+            background: var(--success-green);
+        }
+
+        .metric-card.engagement::before {
+            background: var(--warning-amber);
+        }
+
+        .metric-card.users::before {
+            background: var(--info-blue);
+        }
+
+        .metric-card.satisfaction::before {
+            background: var(--accent-coral);
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .metric-card.recognition .metric-icon {
+            background: var(--gradient-success);
+        }
+
+        .metric-card.engagement .metric-icon {
+            background: var(--gradient-warning);
+        }
+
+        .metric-card.users .metric-icon {
+            background: var(--gradient-primary);
+        }
+
+        .metric-card.satisfaction .metric-icon {
+            background: var(--gradient-danger);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: var(--medium-gray);
+            font-size: 1rem;
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .metric-change.positive {
+            color: var(--success-green);
+        }
+
+        .metric-change.negative {
+            color: var(--error-red);
+        }
+
+        /* Recent Activity */
+        .dashboard-section {
+            background: white;
+            border-radius: var(--border-radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-header h3 {
+            font-size: 1.5rem;
+            color: var(--dark-charcoal);
+        }
+
+        .view-all {
+            color: var(--primary-blue);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-all:hover {
+            text-decoration: underline;
+        }
+
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background: var(--off-white);
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .activity-item:hover {
+            background: #EDF2F7;
+            transform: translateX(5px);
+        }
+
+        .activity-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .activity-content h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .activity-content p {
+            color: var(--medium-gray);
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Recognition Feed */
+        .recognition-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .recognition-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--light-gray);
+            transition: var(--transition);
+        }
+
+        .recognition-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-light);
+        }
+
+        .recognition-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .recognition-sender {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sender-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .sender-info h4 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .sender-info p {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        .recognition-badge {
+            background: var(--accent-gold);
+            color: var(--dark-charcoal);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .recognition-content {
+            margin-bottom: 20px;
+        }
+
+        .recognition-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--primary-dark);
+        }
+
+        .recognition-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .recognition-tag {
+            background: var(--off-white);
+            color: var(--primary-blue);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .recognition-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .reaction-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .reaction-btn {
+            background: var(--off-white);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .reaction-btn:hover {
+            background: var(--light-gray);
+            transform: scale(1.1);
+        }
+
+        .recognition-stats {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Dashboard Footer */
+        .dashboard-footer {
+            background: white;
+            padding: 20px 0;
+            border-top: 1px solid var(--light-gray);
+            text-align: center;
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* ===== RESPONSIVE STYLES ===== */
+        @media (max-width: 1200px) {
+            .container {
+                padding: 0 24px;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .demo-modal {
+                padding: 40px 30px;
+            }
+            
+            .demo-access-buttons {
+                flex-direction: column;
+            }
+            
+            .demo-access-btn {
+                width: 100%;
+            }
+            
+            .dashboard-header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .dashboard-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .demo-header h2 {
+                font-size: 2rem;
+            }
+            
+            .timer-display {
+                font-size: 2.5rem;
+            }
+            
+            .dashboard-welcome {
+                padding: 30px;
+            }
+            
+            .dashboard-metrics {
+                grid-template-columns: 1fr;
+            }
+            
+            .metric-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            .demo-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .timer-display {
+                font-size: 2rem;
+            }
+            
+            .dashboard-sidebar {
+                padding: 20px;
+            }
+            
+            .recognition-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .recognition-actions {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Original Landing Page Content -->
+    <div class="container">
+        <header style="padding: 30px 0; text-align: center;">
+            <h1 style="font-size: 3rem; color: var(--primary-blue); margin-bottom: 20px;">
+                <i class="fas fa-bullhorn"></i> BragBoard
+            </h1>
+            <p style="font-size: 1.2rem; color: var(--medium-gray); max-width: 800px; margin: 0 auto 30px;">
+                Professional Employee Recognition Platform
+            </p>
+        </header>
+
+        <main style="padding: 60px 0; text-align: center;">
+            <div class="demo-access-section">
+                <h2 style="font-size: 2.5rem; margin-bottom: 20px; color: var(--dark-charcoal);">
+                    Experience BragBoard Dashboard
+                </h2>
+                <p style="font-size: 1.1rem; color: var(--medium-gray); max-width: 600px; margin: 0 auto 40px;">
+                    Try our interactive dashboard demo with full access to all features for 2 minutes. No registration required.
+                </p>
+                
+                <button id="openDemoModal" style="padding: 18px 45px; background: var(--gradient-primary); color: white; border: none; border-radius: 12px; font-size: 1.2rem; font-weight: 600; cursor: pointer; transition: var(--transition); box-shadow: var(--shadow-md);">
+                    <i class="fas fa-play-circle"></i> Launch Interactive Demo
+                </button>
+            </div>
+        </main>
+
+        <footer style="padding: 40px 0; text-align: center; color: var(--medium-gray); border-top: 1px solid var(--light-gray);">
+            <p>&copy; 2023 BragBoard. Professional Employee Recognition Platform.</p>
+        </footer>
+    </div>
+
+    <!-- Demo Access Modal -->
+    <div class="demo-modal-overlay" id="demoModal">
+        <div class="demo-modal">
+            <button class="demo-close-btn" id="closeDemoModal">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="demo-header">
+                <h2>Interactive Dashboard Demo</h2>
+                <p>Experience the full BragBoard dashboard with 2 minutes of unlimited access. Explore all features and functionality.</p>
+            </div>
+            
+            <div class="demo-timer">
+                <h3><i class="fas fa-clock"></i> Demo Session Timer</h3>
+                <div class="timer-display" id="modalTimer">02:00</div>
+                <p class="timer-text">Your demo session will start with 2 minutes of access</p>
+            </div>
+            
+            <div class="demo-access-buttons">
+                <button class="demo-access-btn demo-access-btn-primary" id="startDemo">
+                    <i class="fas fa-rocket"></i> Start Dashboard Demo
+                </button>
+                <button class="demo-access-btn demo-access-btn-secondary" id="closeDemo">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Interface -->
+    <div class="dashboard-overlay" id="dashboard">
+        <div class="dashboard-container">
+            <!-- Dashboard Header -->
+            <header class="dashboard-header">
+                <div class="container dashboard-header-content">
+                    <a href="#" class="dashboard-logo">
+                        <div class="dashboard-logo-icon">
+                            <i class="fas fa-bullhorn"></i>
+                        </div>
+                        <div class="dashboard-logo-text">BragBoard</div>
+                    </a>
+                    
+                    <div class="dashboard-timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="dashboardTimer">02:00</span>
+                    </div>
+                    
+                    <button class="demo-end-btn" id="endDemo">
+                        <i class="fas fa-sign-out-alt"></i> End Demo
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Main Content -->
+            <main class="dashboard-main">
+                <div class="container">
+                    <div class="dashboard-grid">
+                        <!-- Sidebar -->
+                        <aside class="dashboard-sidebar">
+                            <div class="sidebar-section">
+                                <h3>Navigation</h3>
+                                <ul class="sidebar-nav">
+                                    <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                                    <li><a href="#"><i class="fas fa-bullhorn"></i> Recognition</a></li>
+                                    <li><a href="#"><i class="fas fa-users"></i> Teams</a></li>
+                                    <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                                </ul>
+                            </div>
+                            
+                            <div class="sidebar-section">
+                                <h3>Quick Stats</h3>
+                                <div class="quick-stats">
+                                    <h4>Monthly Recognition</h4>
+                                    <div class="stat-number">2,847</div>
+                                    <div class="stat-label">Shout-outs sent</div>
+                                </div>
+                            </div>
+                        </aside>
+
+                        <!-- Main Content -->
+                        <div class="dashboard-content">
+                            <!-- Welcome Section -->
+                            <section class="dashboard-welcome">
+                                <h2>Welcome to BragBoard Demo!</h2>
+                                <p>You're currently exploring the interactive demo dashboard. All features are fully functional for the duration of your session.</p>
+                                <div class="welcome-badge">
+                                    <i class="fas fa-star"></i>
+                                    <span>Interactive Demo Session Active</span>
+                                </div>
+                            </section>
+
+                            <!-- Metrics Grid -->
+                            <div class="dashboard-metrics">
+                                <div class="metric-card recognition">
+                                    <div class="metric-header">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-bullhorn"></i>
+                                        </div>
+                                        <div class="metric-change positive">
+                                            <i class="fas fa-arrow-up"></i>
+                                            <span>24%</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-value">2,847</div>
+                                    <div class="metric-label">Recognition Sent</div>
+                                </div>
+                                
+                                <div class="metric-card engagement">
+                                    <div class="metric-header">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-heart"></i>
+                                        </div>
+                                        <div class="metric-change positive">
+                                            <i class="fas fa-arrow-up"></i>
+                                            <span>18%</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-value">94%</div>
+                                    <div class="metric-label">Engagement Rate</div>
+                                </div>
+                                
+                                <div class="metric-card users">
+                                    <div class="metric-header">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="metric-change positive">
+                                            <i class="fas fa-arrow-up"></i>
+                                            <span>12%</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-value">1,243</div>
+                                    <div class="metric-label">Active Users</div>
+                                </div>
+                                
+                                <div class="metric-card satisfaction">
+                                    <div class="metric-header">
+                                        <div class="metric-icon">
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <div class="metric-change positive">
+                                            <i class="fas fa-arrow-up"></i>
+                                            <span>8%</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-value">4.8</div>
+                                    <div class="metric-label">Satisfaction Score</div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <section class="dashboard-section">
+                                <div class="section-header">
+                                    <h3>Recent Activity</h3>
+                                    <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                                
+                                <div class="activity-list">
+                                    <div class="activity-item">
+                                        <div class="activity-avatar">JS</div>
+                                        <div class="activity-content">
+                                            <h4>John Smith recognized Sarah Chen</h4>
+                                            <p>"Excellent presentation skills during the client meeting today!"</p>
+                                            <div class="activity-time">
+                                                <i class="far fa-clock"></i> 15 minutes ago
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="activity-item">
+                                        <div class="activity-avatar">MC</div>
+                                        <div class="activity-content">
+                                            <h4>Maria Garcia joined Team Innovation</h4>
+                                            <p>New member added to the Innovation team</p>
+                                            <div class="activity-time">
+                                                <i class="far fa-clock"></i> 1 hour ago
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="activity-item">
+                                        <div class="activity-avatar">RJ</div>
+                                        <div class="activity-content">
+                                            <h4>Robert Johnson achieved 100 recognitions</h4>
+                                            <p>Milestone reached! 100 recognitions sent this month</p>
+                                            <div class="activity-time">
+                                                <i class="far fa-clock"></i> 3 hours ago
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Recognition Feed -->
+                            <section class="dashboard-section">
+                                <div class="section-header">
+                                    <h3>Recent Recognition</h3>
+                                    <a href="#" class="view-all">View All <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                                
+                                <div class="recognition-feed">
+                                    <div class="recognition-card">
+                                        <div class="recognition-header">
+                                            <div class="recognition-sender">
+                                                <div class="sender-avatar">AS</div>
+                                                <div class="sender-info">
+                                                    <h4>Alex Smith</h4>
+                                                    <p>Engineering Manager</p>
+                                                </div>
+                                            </div>
+                                            <div class="recognition-badge">
+                                                <i class="fas fa-trophy"></i> Team Player
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="recognition-content">
+                                            <h3>Outstanding Project Delivery</h3>
+                                            <p>Completed the Q3 project two weeks ahead of schedule with exceptional quality. The attention to detail and dedication to excellence is truly inspiring!</p>
+                                        </div>
+                                        
+                                        <div class="recognition-tags">
+                                            <span class="recognition-tag">#Excellence</span>
+                                            <span class="recognition-tag">#Leadership</span>
+                                            <span class="recognition-tag">#Teamwork</span>
+                                        </div>
+                                        
+                                        <div class="recognition-actions">
+                                            <div class="reaction-buttons">
+                                                <button class="reaction-btn"><i class="fas fa-heart"></i></button>
+                                                <button class="reaction-btn"><i class="fas fa-thumbs-up"></i></button>
+                                                <button class="reaction-btn"><i class="fas fa-star"></i></button>
+                                            </div>
+                                            <div class="recognition-stats">
+                                                <span><i class="fas fa-heart"></i> 24</span>
+                                                <span><i class="fas fa-comment"></i> 8</span>
+                                                <span>2 hours ago</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="recognition-card">
+                                        <div class="recognition-header">
+                                            <div class="recognition-sender">
+                                                <div class="sender-avatar">LT</div>
+                                                <div class="sender-info">
+                                                    <h4>Lisa Taylor</h4>
+                                                    <p>Product Director</p>
+                                                </div>
+                                            </div>
+                                            <div class="recognition-badge">
+                                                <i class="fas fa-lightbulb"></i> Innovation
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="recognition-content">
+                                            <h3>Innovative Solution Design</h3>
+                                            <p>Developed a revolutionary approach to our customer onboarding process that reduced time-to-value by 40%. This kind of innovative thinking drives our company forward!</p>
+                                        </div>
+                                        
+                                        <div class="recognition-tags">
+                                            <span class="recognition-tag">#Innovation</span>
+                                            <span class="recognition-tag">#ProblemSolving</span>
+                                            <span class="recognition-tag">#CustomerSuccess</span>
+                                        </div>
+                                        
+                                        <div class="recognition-actions">
+                                            <div class="reaction-buttons">
+                                                <button class="reaction-btn"><i class="fas fa-heart"></i></button>
+                                                <button class="reaction-btn"><i class="fas fa-thumbs-up"></i></button>
+                                                <button class="reaction-btn"><i class="fas fa-star"></i></button>
+                                            </div>
+                                            <div class="recognition-stats">
+                                                <span><i class="fas fa-heart"></i> 18</span>
+                                                <span><i class="fas fa-comment"></i> 5</span>
+                                                <span>5 hours ago</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Dashboard Footer -->
+            <footer class="dashboard-footer">
+                <div class="container">
+                    <p>Interactive Demo Session | BragBoard Professional Dashboard | Session ends in: <span id="footerTimer">02:00</span></p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const openDemoModalBtn = document.getElementById('openDemoModal');
+        const demoModal = document.getElementById('demoModal');
+        const closeDemoModalBtn = document.getElementById('closeDemoModal');
+        const startDemoBtn = document.getElementById('startDemo');
+        const closeDemoBtn = document.getElementById('closeDemo');
+        const dashboard = document.getElementById('dashboard');
+        const endDemoBtn = document.getElementById('endDemo');
+        
+        // Timer Elements
+        const modalTimer = document.getElementById('modalTimer');
+        const dashboardTimer = document.getElementById('dashboardTimer');
+        const footerTimer = document.getElementById('footerTimer');
+        
+        // Timer Variables
+        let demoTime = 120; // 2 minutes in seconds
+        let timerInterval;
+        
+        // Open Demo Modal
+        openDemoModalBtn.addEventListener('click', () => {
+            demoModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            resetTimer();
+        });
+        
+        // Close Demo Modal
+        closeDemoModalBtn.addEventListener('click', () => {
+            demoModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        closeDemoBtn.addEventListener('click', () => {
+            demoModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        });
+        
+        // Start Demo Dashboard
+        startDemoBtn.addEventListener('click', () => {
+            demoModal.classList.remove('active');
+            dashboard.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            // Start the timer
+            startTimer();
+            
+            // Add pulse animation to timer
+            const timerElement = document.querySelector('.dashboard-timer');
+            timerElement.style.animation = 'pulse 2s infinite';
+        });
+        
+        // End Demo Dashboard
+        endDemoBtn.addEventListener('click', () => {
+            dashboard.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            clearInterval(timerInterval);
+            
+            // Show thank you message
+            alert('Thank you for exploring BragBoard! Your demo session has ended. Would you like to schedule a full product demo?');
+        });
+        
+        // Timer Functions
+        function startTimer() {
+            clearInterval(timerInterval);
+            demoTime = 120; // Reset to 2 minutes
+            
+            timerInterval = setInterval(() => {
+                demoTime--;
+                updateTimers();
+                
+                if (demoTime <= 0) {
+                    clearInterval(timerInterval);
+                    endDemo();
+                }
+                
+                // Change timer color when less than 30 seconds
+                if (demoTime <= 30) {
+                    document.querySelectorAll('.timer-display, .dashboard-timer').forEach(timer => {
+                        timer.style.color = 'var(--accent-coral)';
+                    });
+                }
+            }, 1000);
+        }
+        
+        function updateTimers() {
+            const minutes = Math.floor(demoTime / 60);
+            const seconds = demoTime % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            modalTimer.textContent = timeString;
+            dashboardTimer.textContent = timeString;
+            footerTimer.textContent = timeString;
+        }
+        
+        function resetTimer() {
+            demoTime = 120;
+            updateTimers();
+            clearInterval(timerInterval);
+            
+            // Reset timer color
+            document.querySelectorAll('.timer-display, .dashboard-timer').forEach(timer => {
+                timer.style.color = '';
+            });
+        }
+        
+        function endDemo() {
+            dashboard.classList.remove('active');
+            document.body.style.overflow = 'auto';
+            
+            // Show session ended message
+            setTimeout(() => {
+                alert('Your 2-minute demo session has ended. Thank you for exploring BragBoard! For extended access, please contact our sales team.');
+            }, 500);
+        }
+        
+        // Interactive Dashboard Features
+        document.addEventListener('DOMContentLoaded', () => {
+            // Make sidebar navigation interactive
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    link.classList.add('active');
+                    
+                    // Show loading state
+                    const icon = link.querySelector('i');
+                    const originalIcon = icon.className;
+                    icon.className = 'fas fa-spinner fa-spin';
+                    
+                    // Simulate loading
+                    setTimeout(() => {
+                        icon.className = originalIcon;
+                        
+                        // Show notification for demo purposes
+                        if (!link.textContent.includes('Dashboard')) {
+                            alert(`[Demo Feature] In the full version, this would navigate to: ${link.textContent}`);
+                        }
+                    }, 800);
+                });
+            });
+            
+            // Make reaction buttons interactive
+            const reactionButtons = document.querySelectorAll('.reaction-btn');
+            reactionButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const icon = button.querySelector('i');
+                    
+                    // Toggle active state
+                    if (icon.classList.contains('fa-heart')) {
+                        button.style.background = 'var(--accent-coral)';
+                        button.style.color = 'white';
+                        
+                        // Update count
+                        const heartStats = button.closest('.recognition-card').querySelector('.fa-heart').parentElement;
+                        let count = parseInt(heartStats.textContent) || 0;
+                        heartStats.innerHTML = `<i class="fas fa-heart"></i> ${count + 1}`;
+                        
+                        // Show animation
+                        button.style.animation = 'pulse 0.5s';
+                        setTimeout(() => {
+                            button.style.animation = '';
+                        }, 500);
+                    }
+                });
+            });
+            
+            // Make metric cards interactive
+            const metricCards = document.querySelectorAll('.metric-card');
+            metricCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const metricName = card.querySelector('.metric-label').textContent;
+                    alert(`[Demo Feature] Clicking "${metricName}" would open detailed analytics in the full version.`);
+                    
+                    // Add visual feedback
+                    card.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        card.style.transform = '';
+                    }, 200);
+                });
+            });
+            
+            // Make recognition cards interactive
+            const recognitionCards = document.querySelectorAll('.recognition-card');
+            recognitionCards.forEach(card => {
+                card.addEventListener('click', (e) => {
+                    // Don't trigger if clicking on buttons
+                    if (e.target.closest('.reaction-btn') || e.target.closest('.recognition-tag')) {
+                        return;
+                    }
+                    
+                    alert('[Demo Feature] In the full version, this would open the recognition details page with comments and full engagement metrics.');
+                });
+            });
+            
+            // Make tags interactive
+            const tags = document.querySelectorAll('.recognition-tag');
+            tags.forEach(tag => {
+                tag.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const tagText = tag.textContent.replace('#', '');
+                    alert(`[Demo Feature] Clicking "${tagText}" would filter recognitions by this tag in the full version.`);
+                });
+            });
+        });
+        
+        // Update timers on load
+        updateTimers();
+    </script>
+</body>
+</html>

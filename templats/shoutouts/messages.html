@@ -1,0 +1,726 @@
+<!-- shoutouts/messages.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #fafafa;
+            color: #262626;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-bottom: 1px solid #dbdbdb;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .unread-badge {
+            background: #ff3040;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Back Button */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #0095f6;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            background: white;
+            border: 1px solid #dbdbdb;
+            margin: 20px;
+        }
+
+        .back-btn:hover {
+            background: #f0f8ff;
+        }
+
+        /* Messages Container */
+        .messages-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            padding: 20px;
+            height: calc(100vh - 120px);
+        }
+
+        /* Conversations List */
+        .conversations-sidebar {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #dbdbdb;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .conversations-header {
+            padding: 15px;
+            border-bottom: 1px solid #dbdbdb;
+        }
+
+        .conversations-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .conversations-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .conversation-item {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            position: relative;
+        }
+
+        .conversation-item:hover {
+            background: #f8f9fa;
+        }
+
+        .conversation-item.active {
+            background: #e3f2fd;
+        }
+
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .no-conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #405de6, #833ab4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .conversation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .conversation-user {
+            font-weight: 600;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .conversation-preview {
+            font-size: 13px;
+            color: #666;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .conversation-time {
+            font-size: 11px;
+            color: #8e8e8e;
+        }
+
+        .unread-indicator {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #0095f6;
+        }
+
+        .unread-count {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: #ff3040;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #dbdbdb;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid #dbdbdb;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-header-user {
+            font-weight: 600;
+        }
+
+        .chat-header-status {
+            font-size: 12px;
+            color: #8e8e8e;
+        }
+
+        .messages-list {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background: #0095f6;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background: #efefef;
+            color: #262626;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            text-align: right;
+            margin-top: 4px;
+            opacity: 0.8;
+        }
+
+        .message-input-area {
+            padding: 15px;
+            border-top: 1px solid #dbdbdb;
+        }
+
+        .message-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #dbdbdb;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: #0095f6;
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: #0081d6;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Empty States */
+        .empty-conversation {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.2;
+        }
+
+        .empty-title {
+            font-size: 20px;
+            font-weight: 300;
+            color: #8e8e8e;
+            margin-bottom: 10px;
+        }
+
+        .empty-subtitle {
+            font-size: 14px;
+            color: #8e8e8e;
+            margin-bottom: 20px;
+        }
+
+        .start-chat-btn {
+            padding: 10px 20px;
+            background: #0095f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.3s ease;
+        }
+
+        /* Message Badge */
+        .message-badge {
+            position: fixed;
+            bottom: 30px;
+            right: 100px;
+            width: 60px;
+            height: 60px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .message-badge:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .message-badge.unread::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #ff3040;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .messages-container {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .conversations-sidebar {
+                height: 300px;
+            }
+            
+            .message-badge {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .notification-badge {
+                right: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1 class="header-title">{{ page_title }}</h1>
+            <div class="header-stats">
+                {% if unread_messages > 0 %}
+                    <div class="unread-badge">
+                        {{ unread_messages }} unread
+                    </div>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" class="back-btn" style="margin: 0;">
+                    ← Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div class="messages-container">
+        <!-- Conversations Sidebar -->
+        <div class="conversations-sidebar">
+            <div class="conversations-header">
+                <h2>Conversations</h2>
+            </div>
+            
+            <div class="conversations-list">
+                {% if conversations %}
+                    {% for conv in conversations %}
+                    <div class="conversation-item {% if request.GET.user == conv.user.id|stringformat:'s' %}active{% endif %}" 
+                         onclick="window.location.href='{% url 'conversation' conv.user.id %}'">
+                        {% if conv.user.profile_image %}
+                            <img src="{{ conv.user.profile_image.url }}" alt="{{ conv.user.username }}" class="conversation-avatar">
+                        {% else %}
+                            <div class="no-conversation-avatar">
+                                {{ conv.user.username|first|upper }}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="conversation-info">
+                            <div class="conversation-user">@{{ conv.user.username }}</div>
+                            {% if conv.last_message %}
+                                <div class="conversation-preview">
+                                    {% if conv.last_message.sender == request.user %}
+                                        You: {{ conv.last_message.message|truncatechars:30 }}
+                                    {% else %}
+                                        {{ conv.last_message.message|truncatechars:30 }}
+                                    {% endif %}
+                                </div>
+                                <div class="conversation-time">{{ conv.last_message.time_ago }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        {% if conv.unread_count > 0 %}
+                            {% if conv.unread_count == 1 %}
+                                <div class="unread-indicator"></div>
+                            {% else %}
+                                <div class="unread-count">{{ conv.unread_count }}</div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-conversation">
+                        <div class="empty-icon">💬</div>
+                        <div class="empty-title">No Conversations</div>
+                        <div class="empty-subtitle">
+                            Start a conversation by messaging someone from their profile.
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Chat Area -->
+        <div class="chat-area">
+            {% if request.GET.user %}
+                {% with conv_user_id=request.GET.user %}
+                    {% for conv in conversations %}
+                        {% if conv.user.id == conv_user_id|add:0 %}
+                            <div class="chat-header">
+                                {% if conv.user.profile_image %}
+                                    <img src="{{ conv.user.profile_image.url }}" alt="{{ conv.user.username }}" class="chat-header-avatar">
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, #405de6, #833ab4); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                        {{ conv.user.username|first|upper }}
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="chat-header-info">
+                                    <div class="chat-header-user">@{{ conv.user.username }}</div>
+                                    <div class="chat-header-status">Active now</div>
+                                </div>
+                            </div>
+                            
+                            <div class="messages-list" id="messagesList">
+                                <!-- Messages will be loaded via AJAX -->
+                            </div>
+                            
+                            <div class="message-input-area">
+                                <form class="message-form" onsubmit="sendMessage(event, {{ conv.user.id }})">
+                                    <input type="text" class="message-input" placeholder="Type a message..." id="messageInput" required>
+                                    <button type="submit" class="send-btn" id="sendBtn">Send</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endwith %}
+            {% else %}
+                <div class="empty-conversation">
+                    <div class="empty-icon">💬</div>
+                    <div class="empty-title">Select a conversation</div>
+                    <div class="empty-subtitle">
+                        Choose a conversation from the list to start chatting.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Message Badge -->
+    <a href="{% url 'messages' %}" class="message-badge {% if unread_messages > 0 %}unread{% endif %}" title="Messages">
+        💬
+        {% if unread_messages > 0 %}
+        <span style="position: absolute; top: -5px; right: -5px; background: #ff3040; color: white; font-size: 12px; padding: 2px 6px; border-radius: 10px; min-width: 20px; text-align: center;">
+            {{ unread_messages }}
+        </span>
+        {% endif %}
+    </a>
+
+    <script>
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Load messages for selected conversation
+        async function loadMessages(userId) {
+            const messagesList = document.getElementById('messagesList');
+            if (!messagesList) return;
+            
+            try {
+                const response = await fetch(`/messages/conversation/${userId}/`);
+                const html = await response.text();
+                
+                // Extract messages from HTML
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const messagesContainer = doc.querySelector('.messages-list');
+                
+                if (messagesContainer) {
+                    messagesList.innerHTML = messagesContainer.innerHTML;
+                    scrollToBottom();
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+        
+        // Send message
+        async function sendMessage(event, recipientId) {
+            event.preventDefault();
+            
+            const input = document.getElementById('messageInput');
+            const button = document.getElementById('sendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Disable button
+            button.disabled = true;
+            button.textContent = 'Sending...';
+            
+            try {
+                const response = await fetch(`/messages/send/${recipientId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken'),
+                    },
+                    body: JSON.stringify({ message: message }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Clear input
+                    input.value = '';
+                    
+                    // Add message to UI
+                    addMessageToUI(message, true, data.created_at, data.time_ago);
+                    
+                    // Scroll to bottom
+                    scrollToBottom();
+                } else {
+                    alert('Failed to send message: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('Failed to send message. Please try again.');
+            } finally {
+                // Re-enable button
+                button.disabled = false;
+                button.textContent = 'Send';
+            }
+        }
+        
+        // Add message to UI
+        function addMessageToUI(message, isSent, createdAt, timeAgo) {
+            const messagesList = document.getElementById('messagesList');
+            if (!messagesList) return;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            messageDiv.innerHTML = `
+                <div class="message-text">${escapeHtml(message)}</div>
+                <div class="message-time">${timeAgo || 'Just now'}</div>
+            `;
+            
+            messagesList.appendChild(messageDiv);
+        }
+        
+        // Scroll to bottom of messages
+        function scrollToBottom() {
+            const messagesList = document.getElementById('messagesList');
+            if (messagesList) {
+                messagesList.scrollTop = messagesList.scrollHeight;
+            }
+        }
+        
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Real-time message polling (optional)
+        let messagePollInterval = null;
+        
+        function startMessagePolling(userId) {
+            if (messagePollInterval) clearInterval(messagePollInterval);
+            
+            messagePollInterval = setInterval(async () => {
+                await loadMessages(userId);
+            }, 5000); // Poll every 5 seconds
+        }
+        
+        function stopMessagePolling() {
+            if (messagePollInterval) {
+                clearInterval(messagePollInterval);
+                messagePollInterval = null
+                
+            }
+        }
+        
+        // Initialize if conversation is selected
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if request.GET.user %}
+                const userId = {{ request.GET.user }};
+                loadMessages(userId);
+                startMessagePolling(userId);
+            {% endif %}
+            
+            // Auto-focus message input
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) {
+                messageInput.focus();
+            }
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', stopMessagePolling);
+    </script>
+</body>
+</html>

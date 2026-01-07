@@ -1,0 +1,179 @@
+<!-- templates/emails/report_status_update.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Status Update</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .content {
+            padding: 40px;
+        }
+        .status-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4c6ef5;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 10px 0;
+        }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-resolved { background: #d4edda; color: #155724; }
+        .status-dismissed { background: #d6d8db; color: #383d41; }
+        .status-reviewed { background: #cce5ff; color: #004085; }
+        .info-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .info-item {
+            margin: 10px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .info-item:last-child {
+            border-bottom: none;
+        }
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4c6ef5;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Report Status Update</h1>
+        </div>
+        
+        <div class="content">
+            <div class="logo">BragBoard</div>
+            
+            <h2>Hello {{ user.get_full_name|default:user.username }},</h2>
+            
+            <p>We wanted to inform you about an update to your report.</p>
+            
+            <div class="status-box">
+                <h3>Status Changed</h3>
+                <div class="info-item">
+                    <strong>Previous Status:</strong>
+                    <span class="status-badge status-{{ old_status }}">{{ old_status|title }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Current Status:</strong>
+                    <span class="status-badge status-{{ report.status }}">{{ report.get_status_display|upper }}</span>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h3>Report Details</h3>
+                <div class="info-item">
+                    <strong>Report ID:</strong> #{{ report.id }}
+                </div>
+                <div class="info-item">
+                    <strong>Reported Content:</strong>
+                    <p style="margin: 5px 0; font-style: italic;">"{{ report.shoutout.message|truncatechars:150 }}"</p>
+                </div>
+                <div class="info-item">
+                    <strong>Your Reason:</strong> {{ report.get_reason_display }}
+                </div>
+                <div class="info-item">
+                    <strong>Date Reported:</strong> {{ report.created_at|date:"F j, Y, g:i A" }}
+                </div>
+                {% if report.reviewed_by %}
+                <div class="info-item">
+                    <strong>Reviewed By:</strong> {{ report.reviewed_by.get_full_name|default:report.reviewed_by.username }}
+                </div>
+                {% endif %}
+                {% if report.resolution_notes %}
+                <div class="info-item">
+                    <strong>Admin Notes:</strong>
+                    <p style="margin: 5px 0; background: #f8f9fa; padding: 10px; border-radius: 5px;">
+                        {{ report.resolution_notes }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                 <a href="{{ site_url }}/shoutouts/my-reports/" class="button">
+                    📋 View Your Reports
+                </a>
+                <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                    Click above to see all your reports and their status
+                </p>
+            </div>
+            
+            <p style="color: #666; font-size: 14px;">
+                Thank you for helping us keep BragBoard a safe and positive community.
+                Your reports help us maintain a better environment for everyone.
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>© {% now "Y" %} BragBoard. All rights reserved.</p>
+            <p>This is an automated message. Please do not reply to this email.</p>
+            <p>
+                <a href="{{ site_url }}" style="color: #4c6ef5; text-decoration: none;">Visit BragBoard</a> | 
+                <a href="{{ site_url }}/privacy" style="color: #4c6ef5; text-decoration: none;">Privacy Policy</a> | 
+                <a href="{{ site_url }}/contact" style="color: #4c6ef5; text-decoration: none;">Contact Us</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,390 @@
+<!-- templates/admin_user_detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Details - BragBoard Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-900 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">
+                <i class="fas fa-crown mr-2"></i>BragBoard Admin
+            </h1>
+            <div class="space-x-4">
+                <a href="{% url 'admin_dashboard' %}" class="hover:text-blue-200">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <a href="{% url 'admin_users' %}" class="hover:text-blue-200">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="{% url 'admin_shoutouts' %}" class="hover:text-blue-200">
+                    <i class="fas fa-bullhorn"></i> Shoutouts
+                </a>
+                <a href="{% url 'admin_reports' %}" class="hover:text-blue-200">
+                    <i class="fas fa-flag"></i> Reports
+                </a>
+                <a href="{% url 'admin_analytics' %}" class="hover:text-blue-200">
+                    <i class="fas fa-chart-line"></i> Analytics
+                </a>
+                <a href="{% url 'admin_moderation' %}" class="hover:text-blue-200">
+                    <i class="fas fa-shield-alt"></i> Moderation
+                </a>
+                <a href="/" class="hover:text-blue-200">
+                    <i class="fas fa-home"></i> Main Site
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+        <!-- Back Button -->
+        <div class="mb-6">
+            <a href="{% url 'admin_users' %}" class="text-blue-600 hover:text-blue-800">
+                <i class="fas fa-arrow-left mr-2"></i> Back to Users
+            </a>
+        </div>
+
+        <!-- User Header -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <div class="flex items-start justify-between">
+                <div class="flex items-center">
+                    <div class="mr-6">
+                        {% if user.profile_image %}
+                        <img class="h-24 w-24 rounded-full border-4 border-white shadow-lg" 
+                             src="{{ user.profile_image.url }}" alt="{{ user.get_full_name }}">
+                        {% else %}
+                        <div class="h-24 w-24 rounded-full border-4 border-white shadow-lg bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-user text-blue-600 text-4xl"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-1">
+                            {{ user.get_full_name|default:user.email }}
+                        </h2>
+                        <p class="text-gray-600 mb-3">
+                            <i class="fas fa-envelope mr-2"></i>{{ user.email }}
+                            {% if user.phone %}
+                            <span class="mx-4">|</span>
+                            <i class="fas fa-phone mr-2"></i>{{ user.phone }}
+                            {% endif %}
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium 
+                                       {% if user.role == 'admin' %}
+                                       bg-purple-100 text-purple-800
+                                       {% else %}
+                                       bg-green-100 text-green-800
+                                       {% endif %}">
+                                <i class="fas fa-user-tag mr-1"></i>
+                                {{ user.get_role_display }}
+                            </span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                <i class="fas fa-building mr-1"></i>
+                                {{ user.department|default:"No Department" }}
+                            </span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium 
+                                       {% if user.is_active %}
+                                       bg-green-100 text-green-800
+                                       {% else %}
+                                       bg-red-100 text-red-800
+                                       {% endif %}">
+                                <i class="fas fa-circle mr-1" style="font-size: 8px;"></i>
+                                {% if user.is_active %}Active{% else %}Banned{% endif %}
+                            </span>
+                            {% if user.is_superuser %}
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                                <i class="fas fa-crown mr-1"></i>Superuser
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-500">Member since</p>
+                        <p class="font-semibold">{{ user.date_joined|date:"F j, Y" }}</p>
+                        <p class="text-xs text-gray-400">({{ user.date_joined|timesince }} ago)</p>
+                    </div>
+                    {% if not user.is_superuser %}
+                    <div>
+                        {% if user.is_active %}
+                        <form method="POST" action="{% url 'admin_toggle_user_status' user.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="ban">
+                            <button type="submit" 
+                                    class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition"
+                                    onclick="return confirm('Are you sure you want to ban this user?')">
+                                <i class="fas fa-ban mr-2"></i>Ban User
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{% url 'admin_toggle_user_status' user.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="unban">
+                            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+                                <i class="fas fa-check mr-2"></i>Unban User
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Additional Info -->
+            {% if user.bio or user.job_title or user.location %}
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">Additional Information</h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% if user.job_title %}
+                    <div>
+                        <p class="text-sm text-gray-500">Job Title</p>
+                        <p class="font-medium">{{ user.job_title }}</p>
+                    </div>
+                    {% endif %}
+                    {% if user.location %}
+                    <div>
+                        <p class="text-sm text-gray-500">Location</p>
+                        <p class="font-medium">{{ user.location }}</p>
+                    </div>
+                    {% endif %}
+                    {% if user.bio %}
+                    <div class="md:col-span-3">
+                        <p class="text-sm text-gray-500">Bio</p>
+                        <p class="font-medium">{{ user.bio }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                <div class="text-3xl font-bold text-blue-600 mb-2">{{ sent_shoutouts }}</div>
+                <p class="text-gray-700 font-medium">Shoutouts Sent</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <i class="fas fa-bullhorn"></i> Total sent
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                <div class="text-3xl font-bold text-green-600 mb-2">{{ received_shoutouts }}</div>
+                <p class="text-gray-700 font-medium">Shoutouts Received</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <i class="fas fa-user-tag"></i> Total received
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                <div class="text-3xl font-bold text-purple-600 mb-2">{{ reactions_given }}</div>
+                <p class="text-gray-700 font-medium">Reactions Given</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <i class="fas fa-heart"></i> Total reactions
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                <div class="text-3xl font-bold text-orange-600 mb-2">{{ comments_given }}</div>
+                <p class="text-gray-700 font-medium">Comments Given</p>
+                <p class="text-sm text-gray-500 mt-1">
+                    <i class="fas fa-comment"></i> Total comments
+                </p>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Recent Shoutouts -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-history mr-2"></i>Recent Shoutouts
+                </h3>
+                
+                <div class="space-y-4">
+                    {% for shoutout in recent_shoutouts %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+                        <div class="flex justify-between items-start mb-2">
+                            <p class="font-semibold text-gray-800">
+                                <i class="fas fa-bullhorn text-blue-500 mr-2"></i>
+                                Shoutout #{{ shoutout.id }}
+                            </p>
+                            <span class="text-xs text-gray-500">
+                                {{ shoutout.created_at|timesince }} ago
+                            </span>
+                        </div>
+                        <p class="text-gray-700 mb-3">{{ shoutout.message|truncatechars:200 }}</p>
+                        <div class="text-xs text-gray-500">
+                            <span class="mr-3">
+                                <i class="fas fa-users mr-1"></i>
+                                {{ shoutout.recipients.count }} recipients
+                            </span>
+                            {% if shoutout.image %}
+                            <span class="mr-3">
+                                <i class="fas fa-image mr-1"></i>
+                                Has image
+                            </span>
+                            {% endif %}
+                            <span>
+                                <i class="fas fa-heart mr-1"></i>
+                                {{ shoutout.reactions.count }} reactions
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-6 text-gray-500">
+                        <i class="fas fa-bullhorn text-3xl mb-3"></i>
+                        <p>No shoutouts sent yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if sent_shoutouts > 5 %}
+                <div class="mt-6 text-center">
+                    <a href="{% url 'admin_shoutouts' %}?sender={{ user.email }}" 
+                       class="text-blue-600 hover:text-blue-800">
+                        View all shoutouts by this user <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Comments -->
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-comments mr-2"></i>Recent Comments
+                </h3>
+                
+                <div class="space-y-4">
+                    {% for comment in recent_comments %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
+                        <div class="flex justify-between items-start mb-2">
+                            <p class="font-semibold text-gray-800">
+                                <i class="fas fa-comment text-green-500 mr-2"></i>
+                                Comment on Shoutout #{{ comment.shoutout.id }}
+                            </p>
+                            <span class="text-xs text-gray-500">
+                                {{ comment.created_at|timesince }} ago
+                            </span>
+                        </div>
+                        <p class="text-gray-700 mb-3">{{ comment.text|truncatechars:150 }}</p>
+                        <div class="text-xs text-gray-500">
+                            <span class="mr-3">
+                                <i class="fas fa-heart mr-1"></i>
+                                {{ comment.like_count }} likes
+                            </span>
+                            {% if comment.parent %}
+                            <span class="mr-3">
+                                <i class="fas fa-reply mr-1"></i>
+                                Reply to comment
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-6 text-gray-500">
+                        <i class="fas fa-comments text-3xl mb-3"></i>
+                        <p>No comments yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Information -->
+        <div class="mt-8 bg-white rounded-xl shadow-md p-6">
+            <h3 class="text-xl font-bold text-gray-800 mb-6">
+                <i class="fas fa-info-circle mr-2"></i>Account Information
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">Account Details</h4>
+                    <dl class="space-y-3">
+                        <div>
+                            <dt class="text-sm text-gray-500">Username</dt>
+                            <dd class="font-medium">{{ user.username }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Email Verified</dt>
+                            <dd class="font-medium">
+                                {% if user.is_email_verified %}
+                                <span class="text-green-600">Verified</span>
+                                {% else %}
+                                <span class="text-red-600">Not Verified</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Last Login</dt>
+                            <dd class="font-medium">
+                                {% if user.last_login %}
+                                {{ user.last_login|date:"F j, Y, g:i a" }}
+                                {% else %}
+                                Never logged in
+                                {% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-700 mb-3">Authentication</h4>
+                    <dl class="space-y-3">
+                        <div>
+                            <dt class="text-sm text-gray-500">Account Status</dt>
+                            <dd class="font-medium">
+                                {% if user.is_active %}
+                                <span class="text-green-600">Active</span>
+                                {% else %}
+                                <span class="text-red-600">Deactivated/Banned</span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm text-gray-500">Staff Status</dt>
+                            <dd class="font-medium">
+                                {% if user.is_staff %}Yes{% else %}No{% endif %}
+                            </dd>
+                        </div>
+                        {% if user.google_id or user.github_id %}
+                        <div>
+                            <dt class="text-sm text-gray-500">Social Login</dt>
+                            <dd class="font-medium">
+                                {% if user.google_id %}
+                                <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-red-100 text-red-800 mr-2">
+                                    <i class="fab fa-google mr-1"></i> Google
+                                </span>
+                                {% endif %}
+                                {% if user.github_id %}
+                                <span class="inline-flex items-center px-2 py-1 rounded text-xs bg-gray-800 text-white">
+                                    <i class="fab fa-github mr-1"></i> GitHub
+                                </span>
+                                {% endif %}
+                            </dd>
+                        </div>
+                        {% endif %}
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white p-4 mt-8">
+        <div class="container mx-auto text-center">
+            <p class="text-sm">
+                <i class="fas fa-copyright mr-1"></i> 2024 BragBoard Admin Dashboard
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
