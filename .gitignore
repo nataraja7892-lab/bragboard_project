@@ -1,0 +1,13 @@
+# Django
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+
+# Media uploads (VERY IMPORTANT)
+media/
+
+# OS / Editor
+.vscode/
+.idea/
+.DS_Store
